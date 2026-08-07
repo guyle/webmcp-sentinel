@@ -1,9 +1,13 @@
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../lib/auth-context.js";
+import { useRegisterAgentTools } from "../webmcp/use-register-agent-tools.js";
+import { AgentConsole } from "./AgentConsole.js";
 
 export function Layout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+
+  useRegisterAgentTools(user !== null);
 
   async function handleLogout() {
     await logout();
@@ -33,6 +37,7 @@ export function Layout() {
       <main>
         <Outlet />
       </main>
+      <AgentConsole />
     </div>
   );
 }

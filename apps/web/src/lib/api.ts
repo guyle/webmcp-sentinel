@@ -13,7 +13,8 @@ import type {
   IncidentSeverity,
 } from "sentinel-core";
 
-export type RequestSourceHeader = "ui";
+/** "webmcp" is used only by apps/web/src/webmcp -- every other call site defaults to "ui". Purely descriptive, never read by policy (see docs/implementation-plan.md §1.4). */
+export type RequestSourceHeader = "ui" | "webmcp";
 
 export interface ApiErrorBody {
   readonly error: { readonly code: string; readonly message: string };
@@ -31,13 +32,13 @@ export class ApiError extends Error {
   }
 }
 
-async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
+async function apiFetch<T>(path: string, init: RequestInit | undefined, requestSource: RequestSourceHeader): Promise<T> {
   const response = await fetch(path, {
     ...init,
     credentials: "include",
     headers: {
       "Content-Type": "application/json",
-      "X-Request-Source": "ui" satisfies RequestSourceHeader,
+      "X-Request-Source": requestSource,
       ...init?.headers,
     },
   });
@@ -51,12 +52,12 @@ async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
   return body as T;
 }
 
-function get<T>(path: string): Promise<T> {
-  return apiFetch<T>(path, { method: "GET" });
+function get<T>(path: string, requestSource: RequestSourceHeader = "ui"): Promise<T> {
+  return apiFetch<T>(path, { method: "GET" }, requestSource);
 }
 
-function post<T>(path: string, body: unknown): Promise<T> {
-  return apiFetch<T>(path, { method: "POST", body: JSON.stringify(body) });
+function post<T>(path: string, body: unknown, requestSource: RequestSourceHeader = "ui"): Promise<T> {
+  return apiFetch<T>(path, { method: "POST", body: JSON.stringify(body) }, requestSource);
 }
 
 // --- Auth ---
@@ -82,44 +83,52 @@ export function fetchCurrentUser(): Promise<{ user: CurrentUser }> {
 
 // --- Read tools ---
 
-export function fetchReleaseStatus(environment?: Environment): Promise<{ correlationId: string; data: ReleaseStatusOutput }> {
+export function fetchReleaseStatus(
+  environment?: Environment,
+  requestSource: RequestSourceHeader = "ui",
+): Promise<{ correlationId: string; data: ReleaseStatusOutput }> {
   const query = environment ? `?environment=${environment}` : "";
-  return get(`/api/tools/release-status${query}`);
+  return get(`/api/tools/release-status${query}`, requestSource);
 }
 
-export function fetchFailedDeployments(environment?: Environment): Promise<{ correlationId: string; data: FailedDeploymentsOutput }> {
+export function fetchFailedDeployments(
+  environment?: Environment,
+  requestSource: RequestSourceHeader = "ui",
+): Promise<{ correlationId: string; data: FailedDeploymentsOutput }> {
   const query = environment ? `?environment=${environment}` : "";
-  return get(`/api/tools/failed-deployments${query}`);
+  return get(`/api/tools/failed-deployments${query}`, requestSource);
 }
 
-export function fetchIncidentSummary(params?: {
-  environment?: Environment;
-  status?: "open" | "resolved";
-}): Promise<{ correlationId: string; data: IncidentSummaryOutput }> {
+export function fetchIncidentSummary(
+  params?: { environment?: Environment; status?: "open" | "resolved" },
+  requestSource: RequestSourceHeader = "ui",
+): Promise<{ correlationId: string; data: IncidentSummaryOutput }> {
   const search = new URLSearchParams();
   if (params?.environment) search.set("environment", params.environment);
   if (params?.status) search.set("status", params.status);
   const query = search.toString();
-  return get(`/api/tools/incident-summary${query ? `?${query}` : ""}`);
+  return get(`/api/tools/incident-summary${query ? `?${query}` : ""}`, requestSource);
 }
 
 // --- Write-intent tools: prepare ---
 
-export function prepareDeploymentRetry(deploymentId: string): Promise<PrepareResponse> {
-  return post("/api/tools/deployment-retry/prepare", { deploymentId });
+export function prepareDeploymentRetry(deploymentId: string, requestSource: RequestSourceHeader = "ui"): Promise<PrepareResponse> {
+  return post("/api/tools/deployment-retry/prepare", { deploymentId }, requestSource);
 }
 
-export function prepareReleaseRollback(environment: Environment, releaseId: string): Promise<PrepareResponse> {
-  return post("/api/tools/release-rollback/prepare", { environment, releaseId });
+export function prepareReleaseRollback(
+  environment: Environment,
+  releaseId: string,
+  requestSource: RequestSourceHeader = "ui",
+): Promise<PrepareResponse> {
+  return post("/api/tools/release-rollback/prepare", { environment, releaseId }, requestSource);
 }
 
-export function prepareIncidentCreation(params: {
-  environment: Environment;
-  title: string;
-  severity: IncidentSeverity;
-  deploymentId?: string;
-}): Promise<PrepareResponse> {
-  return post("/api/tools/incident-creation/prepare", params);
+export function prepareIncidentCreation(
+  params: { environment: Environment; title: string; severity: IncidentSeverity; deploymentId?: string },
+  requestSource: RequestSourceHeader = "ui",
+): Promise<PrepareResponse> {
+  return post("/api/tools/incident-creation/prepare", params, requestSource);
 }
 
 // --- Write-intent tools: execute ---
