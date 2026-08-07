@@ -56,7 +56,7 @@ function denyRead(
     outcome: "failure",
     safeErrorCode: params.code,
   });
-  sendError(res, params.status, params.code);
+  sendError(res, params.status, params.code, params.correlationId);
 }
 
 function recordReadSuccess(
@@ -89,7 +89,7 @@ export function createToolsRouter(deps: AppDeps, auditLog: AuditLogger): Router 
     const requestSource = parseRequestSource(req);
     const actor = req.actor;
     if (!actor) {
-      sendError(res, 500, "INTERNAL_ERROR");
+      sendError(res, 500, "INTERNAL_ERROR", correlationId);
       return;
     }
 
@@ -159,7 +159,7 @@ export function createToolsRouter(deps: AppDeps, auditLog: AuditLogger): Router 
     const requestSource = parseRequestSource(req);
     const actor = req.actor;
     if (!actor) {
-      sendError(res, 500, "INTERNAL_ERROR");
+      sendError(res, 500, "INTERNAL_ERROR", correlationId);
       return;
     }
 
@@ -230,7 +230,7 @@ export function createToolsRouter(deps: AppDeps, auditLog: AuditLogger): Router 
     const requestSource = parseRequestSource(req);
     const actor = req.actor;
     if (!actor) {
-      sendError(res, 500, "INTERNAL_ERROR");
+      sendError(res, 500, "INTERNAL_ERROR", correlationId);
       return;
     }
 

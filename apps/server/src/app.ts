@@ -1,12 +1,13 @@
 import express, { type Express, type NextFunction, type Request, type Response } from "express";
 import cookieParser from "cookie-parser";
-import type { Clock, IdGenerator } from "sentinel-core";
+import type { Clock, IdGenerator, SecurityPolicyConfig } from "sentinel-core";
 import type { Db } from "./db/client.js";
 import { createAuditLogger } from "./audit/audit-log.js";
 import { requireTrustedOrigin } from "./http/csrf.js";
 import { sendError } from "./http/errors.js";
 import { createAuthRouter } from "./routes/auth.js";
 import { createToolsRouter } from "./routes/tools.js";
+import { createWriteToolsRouter } from "./routes/write-tools.js";
 
 export interface AppDeps {
   readonly db: Db;
@@ -16,6 +17,7 @@ export interface AppDeps {
   readonly trustedOrigin: string;
   /** Whether to set the Secure cookie flag. False for local HTTP development, true behind real HTTPS. */
   readonly cookieSecure: boolean;
+  readonly securityPolicy: SecurityPolicyConfig;
 }
 
 /** A factory, not a singleton -- see docs/implementation-plan.md §2.1. Never called at import time. */
@@ -43,6 +45,7 @@ export function createApp(deps: AppDeps): Express {
 
   app.use("/api/auth", createAuthRouter(deps));
   app.use("/api/tools", createToolsRouter(deps, auditLog));
+  app.use("/api/tools", createWriteToolsRouter(deps, auditLog));
 
   app.use((_req, res) => {
     sendError(res, 404, "NOT_FOUND");

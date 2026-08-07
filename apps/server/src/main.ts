@@ -1,4 +1,4 @@
-import { SystemClock, SystemIdGenerator } from "sentinel-core";
+import { loadSecurityPolicyConfig, SystemClock, SystemIdGenerator } from "sentinel-core";
 import { createApp, type AppDeps } from "./app.js";
 import { createDb } from "./db/client.js";
 import { users } from "./db/schema.js";
@@ -11,6 +11,7 @@ const port = process.env["PORT"] ? Number(process.env["PORT"]) : 3000;
 const databasePath = process.env["DATABASE_PATH"] ?? "sentinel.db";
 const trustedOrigin = process.env["TRUSTED_ORIGIN"] ?? "http://localhost:5173";
 const cookieSecure = process.env["NODE_ENV"] === "production";
+const securityPolicy = loadSecurityPolicyConfig(process.env);
 
 const { db } = createDb(databasePath);
 const clock = new SystemClock();
@@ -22,7 +23,7 @@ if (userCount === 0) {
   console.log("Seeded database with demo data.");
 }
 
-const deps: AppDeps = { db, clock, ids, trustedOrigin, cookieSecure };
+const deps: AppDeps = { db, clock, ids, trustedOrigin, cookieSecure, securityPolicy };
 const app = createApp(deps);
 
 app.listen(port, () => {

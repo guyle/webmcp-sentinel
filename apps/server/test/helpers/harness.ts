@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import request, { type Agent } from "supertest";
-import { asc, eq } from "drizzle-orm";
-import { AuditEventSchema, type AuditEvent } from "sentinel-core";
+import { eq, sql } from "drizzle-orm";
+import { AuditEventSchema, DEFAULT_SECURITY_POLICY_CONFIG, type AuditEvent } from "sentinel-core";
 import { createApp, type AppDeps } from "../../src/app.js";
 import { createDb, type DbHandle } from "../../src/db/client.js";
 import { auditEvents } from "../../src/db/schema.js";
@@ -41,6 +41,7 @@ export function createTestApp(overrides: Partial<AppDeps> = {}): TestHarness {
     ids,
     trustedOrigin: TRUSTED_ORIGIN,
     cookieSecure: false,
+    securityPolicy: DEFAULT_SECURITY_POLICY_CONFIG,
     ...overrides,
   };
 
@@ -58,11 +59,17 @@ export function createTestApp(overrides: Partial<AppDeps> = {}): TestHarness {
   }
 
   function auditTrace(correlationId: string): AuditEvent[] {
+    // occurredAt alone is not a reliable order: FakeClock does not
+    // auto-advance, so several events from one write pipeline can share the
+    // exact same timestamp. SQLite's implicit rowid (verified to increase
+    // strictly with insertion order, even for a TEXT PRIMARY KEY table) is
+    // the tiebreaker -- the same class of ordering bug caught in Phase 2's
+    // seed timeline, this time in event ordering rather than deployment history.
     const rows = dbHandle.db
       .select()
       .from(auditEvents)
       .where(eq(auditEvents.correlationId, correlationId))
-      .orderBy(asc(auditEvents.occurredAt))
+      .orderBy(sql`occurred_at ASC, rowid ASC`)
       .all();
 
     return AuditEventSchema.array().parse(rows);

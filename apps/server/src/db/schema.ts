@@ -8,6 +8,9 @@ import {
   WRITE_ACTIONS,
   AUDIT_EVENT_TYPES,
   REQUEST_SOURCES,
+  INCIDENT_SEVERITIES,
+  INCIDENT_STATUSES,
+  DEPLOYMENT_STATUSES,
   type Scope,
 } from "sentinel-core";
 
@@ -47,7 +50,7 @@ export const deployments = sqliteTable(
     id: text("id").primaryKey(),
     releaseId: text("release_id").notNull(),
     environment: text("environment", { enum: ENVIRONMENTS }).notNull(),
-    status: text("status", { enum: ["pending", "succeeded", "failed"] }).notNull(),
+    status: text("status", { enum: DEPLOYMENT_STATUSES }).notNull(),
     triggeredByUserId: text("triggered_by_user_id").notNull(),
     createdAt: integer("created_at").notNull(),
   },
@@ -59,7 +62,7 @@ export const deployments = sqliteTable(
       name: "deployments_triggered_by_user_id_fk",
     }),
     check("deployments_environment_check", sql`${t.environment} IN ${sql.raw(inClause(ENVIRONMENTS))}`),
-    check("deployments_status_check", sql`${t.status} IN ('pending', 'succeeded', 'failed')`),
+    check("deployments_status_check", sql`${t.status} IN ${sql.raw(inClause(DEPLOYMENT_STATUSES))}`),
   ],
 );
 
@@ -70,8 +73,8 @@ export const incidents = sqliteTable(
     environment: text("environment", { enum: ENVIRONMENTS }).notNull(),
     deploymentId: text("deployment_id"),
     title: text("title").notNull(),
-    severity: text("severity", { enum: ["low", "medium", "high", "critical"] }).notNull(),
-    status: text("status", { enum: ["open", "resolved"] }).notNull(),
+    severity: text("severity", { enum: INCIDENT_SEVERITIES }).notNull(),
+    status: text("status", { enum: INCIDENT_STATUSES }).notNull(),
     createdByUserId: text("created_by_user_id").notNull(),
     createdAt: integer("created_at").notNull(),
   },
@@ -83,8 +86,8 @@ export const incidents = sqliteTable(
       name: "incidents_created_by_user_id_fk",
     }),
     check("incidents_environment_check", sql`${t.environment} IN ${sql.raw(inClause(ENVIRONMENTS))}`),
-    check("incidents_severity_check", sql`${t.severity} IN ('low', 'medium', 'high', 'critical')`),
-    check("incidents_status_check", sql`${t.status} IN ('open', 'resolved')`),
+    check("incidents_severity_check", sql`${t.severity} IN ${sql.raw(inClause(INCIDENT_SEVERITIES))}`),
+    check("incidents_status_check", sql`${t.status} IN ${sql.raw(inClause(INCIDENT_STATUSES))}`),
   ],
 );
 

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { EnvironmentSchema } from "../domain/environment.js";
+import { IncidentSeveritySchema, IncidentStatusSchema } from "../domain/incident.js";
 
 /** Enforced by the query's LIMIT clause, not by this schema -- see apps/server/src/routes/tools.ts. */
 export const INCIDENT_SUMMARY_MAX_RESULTS = 50;
@@ -7,7 +8,7 @@ export const INCIDENT_SUMMARY_MAX_RESULTS = 50;
 export const IncidentSummaryInputSchema = z
   .object({
     environment: EnvironmentSchema.optional(),
-    status: z.enum(["open", "resolved"]).optional(),
+    status: IncidentStatusSchema.optional(),
   })
   .strict();
 
@@ -23,8 +24,8 @@ export const IncidentSummaryEntrySchema = z.object({
   id: z.string().min(1),
   environment: EnvironmentSchema,
   title: z.string().min(1),
-  severity: z.enum(["low", "medium", "high", "critical"]),
-  status: z.enum(["open", "resolved"]),
+  severity: IncidentSeveritySchema,
+  status: IncidentStatusSchema,
   createdAt: z.number().int().nonnegative(),
   comments: z.array(IncidentCommentSchema),
 });
