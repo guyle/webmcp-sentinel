@@ -5,6 +5,7 @@ import type { Db } from "./db/client.js";
 import { createAuditLogger } from "./audit/audit-log.js";
 import { requireTrustedOrigin } from "./http/csrf.js";
 import { sendError } from "./http/errors.js";
+import { createApprovalsRouter } from "./routes/approvals.js";
 import { createAuthRouter } from "./routes/auth.js";
 import { createToolsRouter } from "./routes/tools.js";
 import { createWriteToolsRouter } from "./routes/write-tools.js";
@@ -46,6 +47,7 @@ export function createApp(deps: AppDeps): Express {
   app.use("/api/auth", createAuthRouter(deps));
   app.use("/api/tools", createToolsRouter(deps, auditLog));
   app.use("/api/tools", createWriteToolsRouter(deps, auditLog));
+  app.use("/api/approval-requests", createApprovalsRouter(deps, auditLog));
 
   app.use((_req, res) => {
     sendError(res, 404, "NOT_FOUND");

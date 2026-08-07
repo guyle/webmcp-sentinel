@@ -11,6 +11,7 @@ import {
   INCIDENT_SEVERITIES,
   INCIDENT_STATUSES,
   DEPLOYMENT_STATUSES,
+  APPROVAL_REQUEST_STATUSES,
   type Scope,
 } from "sentinel-core";
 
@@ -121,7 +122,7 @@ export const approvalRequests = sqliteTable(
     parameters: text("parameters", { mode: "json" }).$type<Record<string, unknown>>().notNull(),
     parameterHash: text("parameter_hash").notNull(),
     impactPreview: text("impact_preview", { mode: "json" }).$type<Record<string, unknown>>().notNull(),
-    status: text("status", { enum: ["pending", "approved", "denied", "expired"] }).notNull(),
+    status: text("status", { enum: APPROVAL_REQUEST_STATUSES }).notNull(),
     expiresAt: integer("expires_at").notNull(),
     createdAt: integer("created_at").notNull(),
   },
@@ -137,7 +138,7 @@ export const approvalRequests = sqliteTable(
     check("approval_requests_required_scope_check", sql`${t.requiredScope} IN ${sql.raw(inClause(SCOPES))}`),
     check(
       "approval_requests_status_check",
-      sql`${t.status} IN ('pending', 'approved', 'denied', 'expired')`,
+      sql`${t.status} IN ${sql.raw(inClause(APPROVAL_REQUEST_STATUSES))}`,
     ),
   ],
 );
