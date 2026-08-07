@@ -54,7 +54,10 @@ _Avoid_: Permission (use Scope for the concrete named grant; "permission" is fin
 ## Tools and the approval pipeline
 
 **Risk category**:
-One of `read`, `write_low`, `write_high` — fixed per tool, not computed dynamically. `write_high` additionally requires a typed reason from the approver.
+One of `read`, `write_low`, `write_high`. Derived server-side from the pair `(action, target Environment)` via a fixed lookup table — deterministic and never client-supplied, but not fixed per tool: a rollback is `write_low` against staging and `write_high` against production. `write_high` additionally requires a typed reason from the approver.
+
+**Action**:
+The canonical name of an operation as the server knows it (`deployment_retry`, `incident_creation`, `release_rollback`). Distinct from the tool name that exposes it (`prepare_deployment_retry`) — tools are the agent-facing surface, Actions are what policy and audit are written in terms of.
 
 **Impact preview**:
 A deterministic, server-derived summary of what a write-intent action would do, computed from current database state. Returned by `prepare_*` tools and re-derived (not reused) on every `prepare_*` call — never trusted as still-accurate once time has passed, which is why a stale Approval Request can't simply be re-approved (see Approval Request).
