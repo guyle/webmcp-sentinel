@@ -153,6 +153,6 @@ Row 9 is worth flagging: it's not in the brief's list, but "revalidate authoriza
 
 - **Playwright ↔ real WebMCP** — mitigated by the three-tier strategy (§1.5); CI never depends on tier 3. Origin-trial tokens are impractical for `localhost`, so local dev uses the Chrome testing flag.
 - **Spec churn** — the WebMCP spec is a Community Group draft (28 July 2026) and Chrome support is origin-trial-only. The adapter is the single containment point; ADR-0001 records the verification date so drift is detectable.
-- **Password hashing** — ADR-0001 said bcrypt; recommend **`node:crypto` scrypt** instead. Same property (real hashed credentials, no plaintext), but avoids a native-module dependency that complicates CI on Windows. This is an implementation detail, not a change to the "real authentication" decision.
+- ~~**Password hashing**~~ — resolved: **`node:crypto` scrypt**, recorded in ADR-0001. No native module, nothing to build on Windows CI.
 - **Grant-consumption concurrency** — `better-sqlite3` is synchronous, so no in-process interleaving is possible and sequential replay tests fully cover single-process behavior. Genuine cross-process races rely on the conditional `UPDATE ... WHERE consumed_at IS NULL` + `changes === 1` check. Worth stating plainly in `docs/limits.md` rather than implying the tests prove more than they do.
 - **Issue tracker** — `docs/agents/issue-tracker.md` selects GitHub, but no remote exists yet. Phases can't be filed as issues until one is created.
