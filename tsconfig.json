@@ -1,0 +1,8 @@
+{
+  "files": [],
+  "references": [
+    { "path": "packages/sentinel-core" },
+    { "path": "apps/server" },
+    { "path": "apps/web" }
+  ]
+}
