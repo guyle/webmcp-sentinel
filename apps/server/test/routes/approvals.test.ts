@@ -49,7 +49,10 @@ describe("GET /api/approval-requests/:id", () => {
       requiredScope: "deployment:retry",
     });
     expect(response.body.impactPreview).toBeDefined();
-    expect(response.body.parameters).toBeUndefined();
+    // parameters ARE included -- the normal UI's execute step needs to
+    // resubmit them, and they aren't secrets (revised from the original
+    // Phase 6 decision; see the doc comment on ApprovalRequestViewSchema).
+    expect(response.body.parameters).toEqual({ deploymentId: harness.seed.deployments.v120Staging });
     expect(response.body.parameterHash).toBeUndefined();
   });
 
@@ -182,6 +185,9 @@ describe("POST /api/approval-requests/:id/approve", () => {
 
     const row = harness.db.db.select().from(approvalRequests).where(eq(approvalRequests.id, approvalRequestId)).get();
     expect(row?.status).toBe("expired");
+
+    const trace = harness.auditTrace(response.body.correlationId);
+    expect(trace.at(-1)).toMatchObject({ eventType: "approval_expired", safeErrorCode: "APPROVAL_REQUEST_EXPIRED" });
   });
 
   it("re-validates the approver's scope: a user without the required scope is denied even for an otherwise-valid pending request", async () => {
@@ -333,5 +339,10 @@ describe("POST /api/approval-requests/:id/deny", () => {
 
     expect(response.status).toBe(409);
     expect(response.body.error.code).toBe("APPROVAL_REQUEST_EXPIRED");
+
+    // deny's load-failure path previously didn't audit at all -- this
+    // confirms the gap found and fixed in Phase 8 stays fixed.
+    const trace = harness.auditTrace(response.body.correlationId);
+    expect(trace.at(-1)).toMatchObject({ eventType: "approval_expired", safeErrorCode: "APPROVAL_REQUEST_EXPIRED" });
   });
 });

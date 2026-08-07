@@ -54,6 +54,7 @@ describe("Demo 2: staging retry, end to end", () => {
       "policy_decision",
       "authorization_decision",
       "policy_decision",
+      "approval_consumed",
       "write_attempted",
       "write_succeeded",
     ]);

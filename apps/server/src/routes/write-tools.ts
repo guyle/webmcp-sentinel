@@ -718,6 +718,23 @@ function runExecuteFlow<TInput extends ExecuteInputBase>(config: ExecuteFlowConf
     return;
   }
 
+  // Distinct from write_attempted below: this marks the Approval Grant's own
+  // lifecycle transition (consumed), not the domain write it authorized --
+  // matching the brief's "approval granted, denied, expired, or consumed" as
+  // a named audit category in its own right.
+  auditLog.record({
+    ...base,
+    eventType: "approval_consumed",
+    riskCategory: grant.riskCategory,
+    targetResourceIds: [targetId],
+    parameterHash: recomputedHash,
+    policyDecision: "allow",
+    approvalRequestId: grant.approvalRequestId,
+    approvalGrantId: grant.id,
+    outcome: "success",
+    safeErrorCode: null,
+  });
+
   auditLog.record({
     ...base,
     eventType: "write_attempted",

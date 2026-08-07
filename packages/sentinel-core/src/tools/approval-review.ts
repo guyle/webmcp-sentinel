@@ -45,10 +45,14 @@ export type ApprovalRequestStatus = z.infer<typeof ApprovalRequestStatusSchema>;
 
 /**
  * The sanitized shape returned by GET /api/approval-requests/:id for the
- * review screen. Deliberately excludes the canonical `parameters` and
- * `parameterHash` fields -- security plumbing a human reviewer doesn't need
- * to see; the impact preview is what they act on. Data minimization: return
- * the smallest useful structured result.
+ * review screen. Excludes `parameterHash` -- pure security plumbing no UI
+ * purpose needs. `parameters` IS included (revised from the original Phase 6
+ * decision to omit it): the normal UI's execute step must resubmit the exact
+ * same canonical parameters it originally prepared with, and there is no
+ * other channel to recover them once the user has navigated to the review
+ * screen -- they aren't secrets (a deploymentId or releaseId, not a
+ * credential), so excluding them bought no real security and broke the
+ * ordinary UI flow across a page load. Discovered while building Phase 8.
  */
 export const ApprovalRequestViewSchema = z.object({
   id: z.string().min(1),
@@ -58,6 +62,7 @@ export const ApprovalRequestViewSchema = z.object({
   requestedByUserId: z.string().min(1),
   riskCategory: RiskCategorySchema,
   requiredScope: ScopeSchema,
+  parameters: z.record(z.string(), z.unknown()),
   impactPreview: z.record(z.string(), z.unknown()),
   status: ApprovalRequestStatusSchema,
   expiresAt: z.number().int().nonnegative(),

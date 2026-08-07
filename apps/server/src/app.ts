@@ -8,6 +8,7 @@ import { sendError } from "./http/errors.js";
 import { createApprovalsRouter } from "./routes/approvals.js";
 import { createAuthRouter } from "./routes/auth.js";
 import { createToolsRouter } from "./routes/tools.js";
+import { createUiSupportRouter } from "./routes/ui-support.js";
 import { createWriteToolsRouter } from "./routes/write-tools.js";
 
 export interface AppDeps {
@@ -48,6 +49,7 @@ export function createApp(deps: AppDeps): Express {
   app.use("/api/tools", createToolsRouter(deps, auditLog));
   app.use("/api/tools", createWriteToolsRouter(deps, auditLog));
   app.use("/api/approval-requests", createApprovalsRouter(deps, auditLog));
+  app.use("/api", createUiSupportRouter(deps));
 
   app.use((_req, res) => {
     sendError(res, 404, "NOT_FOUND");

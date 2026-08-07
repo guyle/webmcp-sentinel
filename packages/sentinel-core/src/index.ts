@@ -24,6 +24,8 @@ export * from "./tools/release-rollback.js";
 export * from "./tools/prepare-response.js";
 export * from "./tools/approval-review.js";
 export * from "./tools/execute-response.js";
+export * from "./tools/releases-list.js";
+export * from "./tools/audit-trace.js";
 
 export * from "./approval/canonicalize.js";
 export * from "./approval/binding-hash.js";

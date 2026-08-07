@@ -102,6 +102,44 @@ function recordDecisionStep(
   });
 }
 
+/**
+ * Audits a load failure from loadPendingApprovalRequest, shared by approve
+ * and deny so the two can't drift (deny's own failure path previously
+ * skipped auditing entirely). NOT_FOUND is skipped -- a garbage ID has no
+ * meaningful action context to attribute the event to. An expired request
+ * gets the dedicated `approval_expired` event type (matching the brief's
+ * "approval granted, denied, expired, or consumed" as distinct audit
+ * categories, not just a generic policy_decision + safeErrorCode); any other
+ * non-pending status (already approved/denied) has no more specific type
+ * than policy_decision.
+ */
+function auditLoadFailure(
+  auditLog: AuditLogger,
+  actor: Actor,
+  requestSource: RequestSource,
+  idParam: string,
+  loaded: Extract<LoadOutcome, { readonly ok: false }>,
+): void {
+  if (loaded.code === "NOT_FOUND") {
+    return;
+  }
+
+  recordDecisionStep(
+    auditLog,
+    { correlationId: loaded.correlationId, actorId: actor.userId, requestSource, action: "approval_request" },
+    {
+      eventType: loaded.code === "APPROVAL_REQUEST_EXPIRED" ? "approval_expired" : "policy_decision",
+      riskCategory: null,
+      targetResourceIds: [idParam],
+      policyDecision: "deny",
+      approvalRequestId: idParam || null,
+      approvalGrantId: null,
+      outcome: "failure",
+      safeErrorCode: loaded.code,
+    },
+  );
+}
+
 export function createApprovalsRouter(deps: AppDeps, auditLog: AuditLogger): Router {
   const router = Router();
   const sessionMiddleware = requireSession(deps.db, deps.clock);
@@ -127,6 +165,7 @@ export function createApprovalsRouter(deps: AppDeps, auditLog: AuditLogger): Rou
       requestedByUserId: effectiveRow.requestedByUserId,
       riskCategory: effectiveRow.riskCategory,
       requiredScope: effectiveRow.requiredScope,
+      parameters: effectiveRow.parameters,
       impactPreview: effectiveRow.impactPreview,
       status: effectiveRow.status,
       expiresAt: effectiveRow.expiresAt,
@@ -146,22 +185,7 @@ export function createApprovalsRouter(deps: AppDeps, auditLog: AuditLogger): Rou
 
     const loaded = loadPendingApprovalRequest(deps, getIdParam(req));
     if (!loaded.ok) {
-      if (loaded.code !== "NOT_FOUND") {
-        recordDecisionStep(
-          auditLog,
-          { correlationId: loaded.correlationId, actorId: actor.userId, requestSource, action: "approval_request" },
-          {
-            eventType: "policy_decision",
-            riskCategory: null,
-            targetResourceIds: [getIdParam(req)],
-            policyDecision: "deny",
-            approvalRequestId: getIdParam(req) || null,
-            approvalGrantId: null,
-            outcome: "failure",
-            safeErrorCode: loaded.code,
-          },
-        );
-      }
+      auditLoadFailure(auditLog, actor, requestSource, getIdParam(req), loaded);
       sendError(res, loaded.status, loaded.code, loaded.correlationId);
       return;
     }
@@ -286,6 +310,7 @@ export function createApprovalsRouter(deps: AppDeps, auditLog: AuditLogger): Rou
 
     const loaded = loadPendingApprovalRequest(deps, getIdParam(req));
     if (!loaded.ok) {
+      auditLoadFailure(auditLog, actor, requestSource, getIdParam(req), loaded);
       sendError(res, loaded.status, loaded.code, loaded.correlationId);
       return;
     }
