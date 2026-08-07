@@ -29,6 +29,13 @@
       "when": 1786101358502,
       "tag": "0003_reassert_audit_events_append_only",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1786107611499,
+      "tag": "0004_perpetual_butterfly",
+      "breakpoints": true
     }
   ]
 }

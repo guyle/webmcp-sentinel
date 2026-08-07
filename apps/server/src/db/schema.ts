@@ -186,6 +186,10 @@ export const idempotencyRecords = sqliteTable(
     userId: text("user_id").notNull(),
     action: text("action", { enum: WRITE_ACTIONS }).notNull(),
     targetId: text("target_id").notNull(),
+    // Copied from the Approval Grant being consumed, so a replayed call can
+    // still be audited under the same logical action's correlation ID even
+    // when it short-circuits before the grant itself is loaded.
+    correlationId: text("correlation_id").notNull(),
     result: text("result", { mode: "json" }).$type<Record<string, unknown>>().notNull(),
     createdAt: integer("created_at").notNull(),
   },

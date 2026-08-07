@@ -26,3 +26,24 @@ export const ReleaseRollbackImpactPreviewSchema = z.object({
 });
 
 export type ReleaseRollbackImpactPreview = z.infer<typeof ReleaseRollbackImpactPreviewSchema>;
+
+export const ExecuteReleaseRollbackInputSchema = z
+  .object({
+    approvalGrantId: z.string().min(1),
+    idempotencyKey: z.string().min(1),
+    environment: EnvironmentSchema,
+    releaseId: z.string().min(1),
+  })
+  .strict();
+
+export type ExecuteReleaseRollbackInput = z.infer<typeof ExecuteReleaseRollbackInputSchema>;
+
+/** status is always "succeeded" -- simulated execution is deterministic, never a coin flip. See docs/implementation-plan.md §2.10. */
+export const ReleaseRollbackExecuteResultSchema = z.object({
+  deploymentId: z.string().min(1),
+  environment: EnvironmentSchema,
+  releaseVersion: z.string().min(1),
+  status: z.literal("succeeded"),
+});
+
+export type ReleaseRollbackExecuteResult = z.infer<typeof ReleaseRollbackExecuteResultSchema>;

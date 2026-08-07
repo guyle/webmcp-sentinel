@@ -23,6 +23,7 @@ export * from "./tools/incident-creation.js";
 export * from "./tools/release-rollback.js";
 export * from "./tools/prepare-response.js";
 export * from "./tools/approval-review.js";
+export * from "./tools/execute-response.js";
 
 export * from "./approval/canonicalize.js";
 export * from "./approval/binding-hash.js";

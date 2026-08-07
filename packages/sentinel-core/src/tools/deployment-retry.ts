@@ -22,3 +22,23 @@ export const DeploymentRetryImpactPreviewSchema = z.object({
 });
 
 export type DeploymentRetryImpactPreview = z.infer<typeof DeploymentRetryImpactPreviewSchema>;
+
+export const ExecuteDeploymentRetryInputSchema = z
+  .object({
+    approvalGrantId: z.string().min(1),
+    idempotencyKey: z.string().min(1),
+    deploymentId: z.string().min(1),
+  })
+  .strict();
+
+export type ExecuteDeploymentRetryInput = z.infer<typeof ExecuteDeploymentRetryInputSchema>;
+
+/** status is always "succeeded" -- simulated execution is deterministic, never a coin flip. See docs/implementation-plan.md §2.10. */
+export const DeploymentRetryExecuteResultSchema = z.object({
+  deploymentId: z.string().min(1),
+  environment: EnvironmentSchema,
+  releaseVersion: z.string().min(1),
+  status: z.literal("succeeded"),
+});
+
+export type DeploymentRetryExecuteResult = z.infer<typeof DeploymentRetryExecuteResultSchema>;

@@ -1,0 +1,1 @@
+ALTER TABLE `idempotency_records` ADD `correlation_id` text NOT NULL;

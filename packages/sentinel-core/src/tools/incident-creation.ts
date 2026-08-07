@@ -26,3 +26,26 @@ export const IncidentCreationImpactPreviewSchema = z.object({
 });
 
 export type IncidentCreationImpactPreview = z.infer<typeof IncidentCreationImpactPreviewSchema>;
+
+export const ExecuteIncidentCreationInputSchema = z
+  .object({
+    approvalGrantId: z.string().min(1),
+    idempotencyKey: z.string().min(1),
+    environment: EnvironmentSchema,
+    title: z.string().min(1).max(200),
+    severity: IncidentSeveritySchema,
+    deploymentId: z.string().min(1).optional(),
+  })
+  .strict();
+
+export type ExecuteIncidentCreationInput = z.infer<typeof ExecuteIncidentCreationInputSchema>;
+
+export const IncidentCreationExecuteResultSchema = z.object({
+  incidentId: z.string().min(1),
+  environment: EnvironmentSchema,
+  title: z.string().min(1),
+  severity: IncidentSeveritySchema,
+  status: z.literal("open"),
+});
+
+export type IncidentCreationExecuteResult = z.infer<typeof IncidentCreationExecuteResultSchema>;
