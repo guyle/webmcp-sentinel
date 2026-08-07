@@ -25,9 +25,12 @@ describe("read tools", () => {
       .set("X-Request-Source", "webmcp");
 
     expect(response.status).toBe(200);
-    expect(response.body.data.deployments).toEqual([
-      expect.objectContaining({ environment: "production", releaseVersion: "v1.3.0" }),
-    ]);
+    expect(response.body.data.deployments).toEqual(
+      expect.arrayContaining([expect.objectContaining({ environment: "production", releaseVersion: "v1.3.0" })]),
+    );
+    for (const deployment of response.body.data.deployments) {
+      expect(deployment.environment).toBe("production");
+    }
 
     const approvalCountAfter = harness.db.db.select().from(approvalRequests).all().length;
     expect(approvalCountAfter).toBe(approvalCountBefore);
@@ -161,12 +164,12 @@ describe("read tools", () => {
   });
 
   describe("list_failed_deployments", () => {
-    it("returns both seeded failures when unfiltered", async () => {
+    it("returns every seeded failure when unfiltered", async () => {
       harness = createTestApp();
       const agent = await harness.as("dev@sentinel.demo");
 
       const response = await agent.get("/api/tools/failed-deployments");
-      expect(response.body.data.deployments).toHaveLength(2);
+      expect(response.body.data.deployments).toHaveLength(4);
     });
 
     it("caps results at the documented maximum even when more rows exist", async () => {

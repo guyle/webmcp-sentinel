@@ -35,6 +35,12 @@ export interface SeedDeploymentIds {
   readonly v110Production: string;
   readonly v120Staging: string;
   readonly v130Production: string;
+  // A second, independent failure per environment -- E2E specs (unlike the
+  // Vitest harness) share one dev server and one on-disk database across the
+  // whole run, so more than one spec needs its own failed deployment to
+  // retry to completion without colliding. See playwright.config.ts.
+  readonly v130Staging: string;
+  readonly v120Production: string;
 }
 
 export interface SeedResult {
@@ -126,6 +132,8 @@ export function seedDatabase(db: Db, clock: Clock, ids: IdGenerator): SeedResult
     v110Production: ids.uuid(),
     v120Staging: ids.uuid(),
     v130Production: ids.uuid(),
+    v130Staging: ids.uuid(),
+    v120Production: ids.uuid(),
   };
 
   db.insert(deployments)
@@ -196,6 +204,24 @@ export function seedDatabase(db: Db, clock: Clock, ids: IdGenerator): SeedResult
         status: "failed",
         triggeredByUserId: userIds.releaseManager,
         createdAt: now - 1 * DAY_MS,
+      },
+      // A second, independent failure per environment -- see the doc comment
+      // on SeedDeploymentIds.
+      {
+        id: deploymentIds.v130Staging,
+        releaseId: releaseIds.v130,
+        environment: "staging",
+        status: "failed",
+        triggeredByUserId: userIds.releaseManager,
+        createdAt: now - 20 * HOUR_MS,
+      },
+      {
+        id: deploymentIds.v120Production,
+        releaseId: releaseIds.v120,
+        environment: "production",
+        status: "failed",
+        triggeredByUserId: userIds.releaseManager,
+        createdAt: now - 2 * DAY_MS,
       },
     ])
     .run();

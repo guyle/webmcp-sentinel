@@ -60,6 +60,7 @@ export function AuditTracePage() {
                 <th>Occurred at</th>
                 <th>Event type</th>
                 <th>Actor</th>
+                <th>Source</th>
                 <th>Action</th>
                 <th>Risk</th>
                 <th>Targets</th>
@@ -76,6 +77,7 @@ export function AuditTracePage() {
                   <td>{new Date(event.occurredAt).toISOString()}</td>
                   <td>{event.eventType}</td>
                   <td>{event.actorId ?? "-"}</td>
+                  <td>{event.requestSource}</td>
                   <td>{event.action}</td>
                   <td>{event.riskCategory ?? "-"}</td>
                   <td>{event.targetResourceIds.join(", ") || "-"}</td>
