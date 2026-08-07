@@ -80,6 +80,25 @@ export default tseslint.config(
     },
   },
   {
+    // The one designated home for Date -- everything else must go through the
+    // injected Clock. See docs/implementation-plan.md §2.
+    files: ["packages/sentinel-core/src/time/clock.ts"],
+    rules: {
+      "no-restricted-properties": "off",
+      "no-restricted-syntax": "off",
+    },
+  },
+  {
+    // The one designated home for crypto randomness -- everything else must
+    // go through the injected IdGenerator. See docs/implementation-plan.md §2.
+    files: ["packages/sentinel-core/src/id/id-generator.ts"],
+    rules: {
+      "no-restricted-properties": "off",
+      "no-restricted-syntax": "off",
+      "no-restricted-imports": "off",
+    },
+  },
+  {
     files: [
       "**/*.config.{ts,js,mjs,cjs}",
       "**/test/**/*.ts",
