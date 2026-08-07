@@ -2,9 +2,11 @@ import express, { type Express, type NextFunction, type Request, type Response }
 import cookieParser from "cookie-parser";
 import type { Clock, IdGenerator } from "sentinel-core";
 import type { Db } from "./db/client.js";
+import { createAuditLogger } from "./audit/audit-log.js";
 import { requireTrustedOrigin } from "./http/csrf.js";
 import { sendError } from "./http/errors.js";
 import { createAuthRouter } from "./routes/auth.js";
+import { createToolsRouter } from "./routes/tools.js";
 
 export interface AppDeps {
   readonly db: Db;
@@ -19,6 +21,10 @@ export interface AppDeps {
 /** A factory, not a singleton -- see docs/implementation-plan.md §2.1. Never called at import time. */
 export function createApp(deps: AppDeps): Express {
   const app = express();
+  // Derived from deps, not a separate injected dependency -- nothing ever
+  // needs a fake AuditLogger, only a real one plus the fake Clock/IdGenerator
+  // it's built from. Tests read audit_events back via the harness instead.
+  const auditLog = createAuditLogger(deps.db, deps.clock, deps.ids);
 
   app.use((_req, res, next) => {
     // Origin isolation is already the default (Chrome M106+), but sent
@@ -36,6 +42,7 @@ export function createApp(deps: AppDeps): Express {
   });
 
   app.use("/api/auth", createAuthRouter(deps));
+  app.use("/api/tools", createToolsRouter(deps, auditLog));
 
   app.use((_req, res) => {
     sendError(res, 404, "NOT_FOUND");

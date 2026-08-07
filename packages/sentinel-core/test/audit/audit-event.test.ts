@@ -35,6 +35,18 @@ describe("AuditEventSchema", () => {
     expect(result.success).toBe(true);
   });
 
+  it("accepts a read_succeeded event with riskCategory read and no approval/grant IDs", () => {
+    const result = AuditEventSchema.safeParse({
+      ...validEvent,
+      eventType: "read_succeeded",
+      action: "list_failed_deployments",
+      riskCategory: "read",
+      policyDecision: "allow",
+      outcome: "success",
+    });
+    expect(result.success).toBe(true);
+  });
+
   it("rejects an unknown event type", () => {
     expect(AuditEventSchema.safeParse({ ...validEvent, eventType: "something_else" }).success).toBe(false);
   });

@@ -15,6 +15,20 @@
       "when": 1786099010332,
       "tag": "0001_audit_events_append_only",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1786101319165,
+      "tag": "0002_oval_captain_marvel",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1786101358502,
+      "tag": "0003_reassert_audit_events_append_only",
+      "breakpoints": true
     }
   ]
 }

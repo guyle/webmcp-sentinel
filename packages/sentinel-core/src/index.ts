@@ -11,6 +11,11 @@ export * from "./id/id-generator.js";
 export * from "./policy/safe-error-code.js";
 export * from "./policy/policy-decision.js";
 export * from "./policy/security-policy-config.js";
+export * from "./policy/authorize.js";
+
+export * from "./tools/release-status.js";
+export * from "./tools/failed-deployments.js";
+export * from "./tools/incident-summary.js";
 
 export * from "./approval/canonicalize.js";
 export * from "./approval/binding-hash.js";

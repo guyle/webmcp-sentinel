@@ -28,6 +28,12 @@ export const AUDIT_EVENT_TYPES = [
   "write_attempted",
   "write_succeeded",
   "write_failed",
+  // Reads have no approval lifecycle -- one terminal event per call covers
+  // "requested and its result" (the brief's audit requirement for reads),
+  // where a write needs the finer-grained steps above. Added in Phase 4,
+  // once a real read pipeline existed to reveal that gap in this enum.
+  "read_succeeded",
+  "read_failed",
 ] as const;
 
 export const AuditEventTypeSchema = z.enum(AUDIT_EVENT_TYPES);
