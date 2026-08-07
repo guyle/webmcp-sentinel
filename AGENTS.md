@@ -1,3 +1,7 @@
+## Project brief
+
+The source spec for this project is `docs/brief.md`. Read it before proposing architecture, scope, or task breakdowns.
+
 ## Agent skills
 
 ### Issue tracker
