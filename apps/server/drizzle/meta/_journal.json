@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1786098997839,
+      "tag": "0000_pretty_omega_flight",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1786099010332,
+      "tag": "0001_audit_events_append_only",
+      "breakpoints": true
+    }
+  ]
+}

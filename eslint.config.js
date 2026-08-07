@@ -99,6 +99,15 @@ export default tseslint.config(
     },
   },
   {
+    // Password-hash salts are a deliberate exception: unlike Clock/IdGenerator
+    // output, a salt is never referenced or asserted in a test, so genuine
+    // randomness here costs nothing in testability.
+    files: ["apps/server/src/auth/password.ts"],
+    rules: {
+      "no-restricted-imports": "off",
+    },
+  },
+  {
     files: [
       "**/*.config.{ts,js,mjs,cjs}",
       "**/test/**/*.ts",

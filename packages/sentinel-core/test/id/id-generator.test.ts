@@ -27,4 +27,12 @@ describe("SystemIdGenerator", () => {
     expect(a).toMatch(/^[0-9a-f]{64}$/);
     expect(a).not.toBe(b);
   });
+
+  it("generates unique, high-entropy hex session IDs", () => {
+    const a = generator.sessionId();
+    const b = generator.sessionId();
+
+    expect(a).toMatch(/^[0-9a-f]{64}$/);
+    expect(a).not.toBe(b);
+  });
 });
