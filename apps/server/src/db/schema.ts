@@ -8,6 +8,7 @@ import {
   WRITE_ACTIONS,
   AUDIT_EVENT_TYPES,
   REQUEST_SOURCES,
+  type Scope,
 } from "sentinel-core";
 
 // No column here defaults to CURRENT_TIMESTAMP or any other SQL-side value --
@@ -19,7 +20,7 @@ export const users = sqliteTable("users", {
   email: text("email").notNull().unique(),
   passwordHash: text("password_hash").notNull(),
   name: text("name").notNull(),
-  scopes: text("scopes", { mode: "json" }).$type<string[]>().notNull(),
+  scopes: text("scopes", { mode: "json" }).$type<Scope[]>().notNull(),
   createdAt: integer("created_at").notNull(),
 });
 
