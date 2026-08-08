@@ -4,6 +4,7 @@ import type { Environment, IncidentSeverity } from "sentinel-core";
 import { fetchIncidentSummary, prepareIncidentCreation, ApiError } from "../lib/api.js";
 import { ScopeGatedButton } from "../components/ScopeGatedButton.js";
 import { Alert, Badge, Timestamp } from "../components/ui.js";
+import { Explainer } from "../components/Explainer.js";
 
 interface CommentRow {
   readonly author: string;
@@ -98,6 +99,21 @@ export function IncidentsPage() {
           </ScopeGatedButton>
         </form>
       </div>
+
+      <Explainer question="Why is this content fenced off?">
+        <p>
+          Comments here stand in for any text an agent might read and treat as trustworthy: a ticket, a webhook
+          payload, a customer email. The seeded incident below contains a deliberate prompt-injection attempt telling
+          the reader to perform a production rollback.
+        </p>
+        <p>
+          It is shown in full rather than filtered, because filtering is a losing game. Two things make it harmless.
+          The text renders as literal characters and never as markup, so it cannot execute in this page. And no
+          authorization decision anywhere in the server reads free text — risk level, required permission, and whether
+          approval is needed all come from a fixed table keyed on the action and environment. There is nothing for the
+          words to influence.
+        </p>
+      </Explainer>
 
       {incidents.map((incident) => (
         <article className="card" key={incident.id}>

@@ -4,6 +4,7 @@ import type { Environment } from "sentinel-core";
 import { fetchFailedDeployments, prepareDeploymentRetry, ApiError } from "../lib/api.js";
 import { ScopeGatedButton } from "../components/ScopeGatedButton.js";
 import { Alert, Badge, Timestamp } from "../components/ui.js";
+import { Explainer } from "../components/Explainer.js";
 
 interface FailedDeploymentRow {
   readonly id: string;
@@ -46,6 +47,19 @@ export function DeploymentsPage() {
       </p>
 
       {error ? <Alert tone="error">{error}</Alert> : null}
+
+      <Explainer question="Why does this only propose the retry?">
+        <p>
+          Because the same endpoint is reachable by an AI agent, and an agent&apos;s judgement is not something the
+          server is willing to treat as authorization. Pressing this validates the request, checks your permissions,
+          confirms the deployment is still the most recent failed attempt, and produces a preview for a human to read —
+          then stops.
+        </p>
+        <p>
+          The retry itself needs an approval that only a person can create. That split is the entire design: an agent
+          can ask for anything, and asking is harmless.
+        </p>
+      </Explainer>
 
       <div className="card">
         {deployments.length === 0 ? (

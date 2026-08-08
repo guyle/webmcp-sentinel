@@ -3,6 +3,7 @@ import { AuthProvider } from "./lib/auth-context.js";
 import { ProtectedRoute } from "./components/ProtectedRoute.js";
 import { Layout } from "./components/Layout.js";
 import { LoginPage } from "./pages/LoginPage.js";
+import { DemosPage } from "./pages/DemosPage.js";
 import { DashboardPage } from "./pages/DashboardPage.js";
 import { DeploymentsPage } from "./pages/DeploymentsPage.js";
 import { IncidentsPage } from "./pages/IncidentsPage.js";
@@ -18,6 +19,7 @@ export function App() {
           <Route element={<ProtectedRoute />}>
             <Route element={<Layout />}>
               <Route path="/" element={<DashboardPage />} />
+              <Route path="/demos" element={<DemosPage />} />
               <Route path="/deployments" element={<DeploymentsPage />} />
               <Route path="/incidents" element={<IncidentsPage />} />
               <Route path="/approvals/:id" element={<ApprovalReviewPage />} />

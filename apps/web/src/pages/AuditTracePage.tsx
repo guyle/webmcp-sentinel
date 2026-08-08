@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import type { AuditEvent, AuditTraceSummary } from "sentinel-core";
 import { fetchAuditTrace, fetchRecentAuditTraces, ApiError } from "../lib/api.js";
 import { Alert, Badge, ShortId, Timestamp } from "../components/ui.js";
+import { Explainer } from "../components/Explainer.js";
 
 /**
  * The audit trail is the evidence half of this project's argument, so it is
@@ -85,6 +86,19 @@ export function AuditTracePage() {
         Every action — allowed or refused, from the UI or from an agent — writes an append-only event chain sharing one
         correlation ID. This is the same data an auditor would read; the UI has no privileged view of it.
       </p>
+
+      <Explainer question="What am I looking at?">
+        <p>
+          One <strong>correlation ID</strong> spans a whole logical action, however many HTTP requests it took — the
+          proposal, the human decision, and the execution all share one. That is what lets you reconstruct
+          &ldquo;who asked for what, who approved it, and what the server decided&rdquo; after the fact.
+        </p>
+        <p>
+          Refusals are recorded exactly like successes; a denied request produces a trace too. The table is append-only
+          and enforced as such by database triggers, not by convention — nothing in the application can edit or delete
+          an event once written.
+        </p>
+      </Explainer>
 
       <div className="card">
         <form onSubmit={handleSubmit} className="input-inline">

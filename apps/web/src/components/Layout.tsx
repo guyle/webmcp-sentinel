@@ -32,6 +32,7 @@ export function Layout() {
           <NavLink to="/deployments">Deployments</NavLink>
           <NavLink to="/incidents">Incidents</NavLink>
           <NavLink to="/audit">Audit</NavLink>
+          <NavLink to="/demos" className="nav-learn">What is this?</NavLink>
         </nav>
         <WebMcpStatus />
         {user ? (

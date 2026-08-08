@@ -3,7 +3,9 @@ import { useNavigate } from "react-router-dom";
 import type { Environment } from "sentinel-core";
 import { fetchReleaseStatus, fetchReleases, prepareReleaseRollback, ApiError } from "../lib/api.js";
 import { ScopeGatedButton } from "../components/ScopeGatedButton.js";
+import { Link } from "react-router-dom";
 import { Alert, Badge, Timestamp } from "../components/ui.js";
+import { Explainer } from "../components/Explainer.js";
 
 /** `release_rollback` has no rule at all on development (see packages/sentinel-core/src/domain/risk.ts) -- the transition doesn't exist, so there is no scope that could authorize it. */
 const ROLLBACK_SCOPE_BY_ENVIRONMENT: Partial<Record<Environment, string>> = {
@@ -63,7 +65,25 @@ export function DashboardPage() {
         doesn&apos;t happen here — it creates a proposal that a human must review and approve.
       </p>
 
+      <div className="alert alert-info">
+        New here? <Link to="/demos">Start with what this demo shows</Link> — eight scenarios, four of them attacks the
+        server refuses, each explained by the risk it addresses.
+      </div>
+
       {error ? <Alert tone="error">{error}</Alert> : null}
+
+      <Explainer question="Why is rollback unavailable on development, and locked on production?">
+        <p>
+          They are refused for different reasons, and the distinction matters. On development the action has no rule at
+          all — there is no such thing as a development rollback in this domain, so there is no permission that could
+          grant it. On production the action exists but requires the <code className="mono">production:rollback</code>
+          {" "}permission, which not every persona holds.
+        </p>
+        <p>
+          Controls you cannot use are shown disabled with the reason, rather than hidden, so the permission model is
+          visible instead of implied. The server enforces both cases independently of what this page renders.
+        </p>
+      </Explainer>
 
       <div className="card">
         <div className="table-wrap">

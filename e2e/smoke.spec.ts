@@ -48,3 +48,43 @@ test("logging out returns to the login page and ends the session", async ({ page
   await page.goto("/deployments");
   await page.waitForURL(/\/login/);
 });
+
+/**
+ * The learning layer is the app's front door for a first-time visitor, so a
+ * broken link or a missing scenario there is a real defect rather than
+ * cosmetic. Asserts all eight scenarios are present and that the in-context
+ * explainers actually disclose their content.
+ */
+test("the demos page explains every scenario and links into the app", async ({ page }) => {
+  await loginAsReleaseManager(page);
+  await page.getByRole("link", { name: "What is this?" }).click();
+  await page.waitForURL(/\/demos/);
+
+  await expect(page.getByRole("heading", { name: "What this demo shows" })).toBeVisible();
+  await expect(page.locator(".demo-card")).toHaveCount(8);
+  // Structural, not text matching: every scenario must carry both a risk and
+  // the control that answers it, and those use the same provenance colouring
+  // as the rest of the app (amber = hazard, blue = server-enforced).
+  await expect(page.locator(".demo-grid .provenance-unverified")).toHaveCount(8);
+  await expect(page.locator(".demo-grid .provenance-trusted")).toHaveCount(8);
+
+  // Every scenario offers a way into the app, and those routes must exist.
+  const hrefs = await page.locator(".demo-cta").evaluateAll((links) =>
+    links.map((link) => (link as HTMLAnchorElement).getAttribute("href")),
+  );
+  expect(hrefs.length).toBe(8);
+  for (const href of new Set(hrefs)) {
+    await page.goto(href ?? "/");
+    await expect(page.locator("h1")).toBeVisible();
+  }
+});
+
+test("in-context explainers disclose the mechanism on demand", async ({ page }) => {
+  await loginAsReleaseManager(page);
+  await page.goto("/incidents");
+
+  const body = page.locator(".explainer-body").first();
+  await expect(body).toBeHidden();
+  await page.getByText("Why is this content fenced off?").click();
+  await expect(body).toContainText("no authorization decision anywhere in the server reads free text");
+});

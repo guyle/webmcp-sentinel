@@ -13,6 +13,7 @@ import {
 import { ImpactPreviewCard } from "../components/ImpactPreviewCard.js";
 import { ScopeGatedButton } from "../components/ScopeGatedButton.js";
 import { Alert, RiskBadge, ShortId, StatusBadge, Stepper, Timestamp, type Step } from "../components/ui.js";
+import { Explainer, EnforcementSummary } from "../components/Explainer.js";
 
 const ACTION_LABELS: Record<string, string> = {
   deployment_retry: "Retry a failed deployment",
@@ -164,6 +165,18 @@ export function ApprovalReviewPage() {
           values. Expires <Timestamp value={request.expiresAt} />.
         </p>
         <ImpactPreviewCard preview={request.impactPreview} />
+        <Explainer question="Why does the server compute this instead of the caller sending it?">
+          <p>
+            If the caller supplied the summary you are reading, then a manipulated agent could describe a production
+            rollback as a harmless staging retry and you would approve exactly what it wrote. The preview is therefore
+            re-derived from the database on every proposal and never reused, so what you are shown is what the server
+            actually knows — not what anyone asked it to display.
+          </p>
+          <p>
+            Where a value genuinely does come from the requester — an incident title, for instance — it is marked as
+            such rather than presented alongside verified facts as though it carried the same weight.
+          </p>
+        </Explainer>
       </div>
 
       {effectiveStatus === "pending" ? (
@@ -175,6 +188,18 @@ export function ApprovalReviewPage() {
             redirected onto a different action.
           </p>
           <p className="hash">binding hash {request.parameterHash}</p>
+          <Explainer question="What does that hash actually protect against?">
+            <p>
+              It is a SHA-256 digest over the action, environment, target, and parameters as they stand right now. It
+              is stored with the approval, then recomputed at execution time from the request being executed and
+              compared.
+            </p>
+            <p>
+              That closes the confused-deputy problem: a grant is not a token meaning &ldquo;this person approved
+              something,&rdquo; it is proof they approved <em>this exact thing</em>. Swapping the target after approval
+              produces a different digest and the write is refused.
+            </p>
+          </Explainer>
 
           <form onSubmit={(event) => void handleApprove(event)}>
             {reasonRequired ? (
@@ -218,6 +243,19 @@ export function ApprovalReviewPage() {
                   </div>
                 ))}
               </dl>
+              <EnforcementSummary
+                controls={[
+                  { label: "Session", detail: "Identity taken from the server-side session, never from the request body." },
+                  {
+                    label: `Scope ${request.requiredScope}`,
+                    detail: "Re-checked against your current permissions at execution, not inherited from the approval.",
+                  },
+                  { label: "Binding hash", detail: "Recomputed and matched, proving nothing changed since you approved." },
+                  { label: "Single-use grant", detail: "Consumed atomically — the same approval cannot be replayed." },
+                  { label: "Resource state", detail: "Re-validated, in case it changed between approval and execution." },
+                  { label: "Audit trail", detail: "Every step above appended under one correlation ID, immutably." },
+                ]}
+              />
               <p style={{ marginTop: "0.75rem" }}>
                 <Link to={`/audit?correlationId=${encodeURIComponent(executeResult.correlationId)}`}>
                   View the full audit trace →
