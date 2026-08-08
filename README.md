@@ -6,6 +6,10 @@
 
 A security-first reference implementation of a web application that exposes structured tools to AI agents via [WebMCP](https://webmachinelearning.github.io/webmcp/) — without ever delegating authorization, consent, or write execution to the agent or the browser. The pattern (server-enforced *prepare → human review → approve → execute*, with cryptographic binding between what was approved and what runs) applies to any agent-initiated action surface: WebMCP, MCP servers, computer-use agents. WebMCP is the case study.
 
+![A failed staging deployment is proposed for retry; the review screen shows a server-derived impact preview and the SHA-256 hash the approval binds to; after approving and executing, the app lists the six controls the server verified, then the audit trace shows the whole chain grouped into proposal, human approval, and execution.](docs/media/demo.gif)
+
+*Propose → review → approve → execute → prove. The agent gets as far as a pending request; everything after that is the server.*
+
 **The fastest way to understand it is to run it** — the app ships with a built-in tour at `/demos` ("What is this?" in the nav) that walks through all eight scenarios, framed by the risk each one addresses, with a link into the live flow for every one.
 
 **What this demonstrates, concretely:**
