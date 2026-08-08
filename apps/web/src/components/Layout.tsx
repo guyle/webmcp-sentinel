@@ -12,8 +12,11 @@ export function Layout() {
   useRegisterAgentTools(user !== null);
 
   async function handleLogout() {
-    await logout();
-    void navigate("/login");
+    try {
+      await logout();
+    } finally {
+      void navigate("/login");
+    }
   }
 
   return (

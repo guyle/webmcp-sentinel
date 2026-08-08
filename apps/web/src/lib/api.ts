@@ -22,14 +22,29 @@ export interface ApiErrorBody {
   readonly correlationId?: string;
 }
 
+function isErrorBody(value: unknown): value is ApiErrorBody {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    typeof (value as ApiErrorBody).error?.message === "string" &&
+    typeof (value as ApiErrorBody).error?.code === "string"
+  );
+}
+
 export class ApiError extends Error {
   readonly code: string;
   readonly correlationId: string | undefined;
 
-  constructor(body: ApiErrorBody) {
-    super(body.error.message);
-    this.code = body.error.code;
-    this.correlationId = body.correlationId;
+  /**
+   * Tolerates a response that isn't one of the server's own JSON error
+   * envelopes -- an intermediary can return an HTML 502, and reading
+   * `.error.message` off that used to throw a TypeError that masked the
+   * real failure.
+   */
+  constructor(body: unknown, status: number) {
+    super(isErrorBody(body) ? body.error.message : `Request failed with status ${status}.`);
+    this.code = isErrorBody(body) ? body.error.code : "UNKNOWN";
+    this.correlationId = isErrorBody(body) ? body.correlationId : undefined;
   }
 }
 
@@ -44,10 +59,15 @@ async function apiFetch<T>(path: string, init: RequestInit | undefined, requestS
     },
   });
 
-  const body: unknown = await response.json();
+  // Read as text first: a 204 (logout) carries no body, and calling
+  // response.json() on it rejects with a SyntaxError. That rejection used to
+  // propagate as a silent failure -- logout left the client believing it was
+  // still signed in even though the server had already destroyed the session.
+  const raw = await response.text();
+  const body: unknown = raw.length > 0 ? JSON.parse(raw) : undefined;
 
   if (!response.ok) {
-    throw new ApiError(body as ApiErrorBody);
+    throw new ApiError(body, response.status);
   }
 
   return body as T;

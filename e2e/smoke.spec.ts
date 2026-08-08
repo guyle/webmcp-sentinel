@@ -22,3 +22,29 @@ test("Agent Console does not render when WebMCP is unsupported", async ({ page }
   await expect(page.getByRole("heading", { name: "Release status" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Agent Console (dev tool)" })).toHaveCount(0);
 });
+
+/**
+ * Regression: /api/auth/logout answers 204 with no body, and the API client
+ * used to call response.json() unconditionally. The resulting SyntaxError
+ * aborted the handler before it could clear local state or navigate, leaving
+ * the client believing it was signed in against a session the server had
+ * already destroyed. Asserting the session is genuinely gone -- not merely
+ * that the URL changed -- is what makes this a real regression test.
+ */
+test("logging out returns to the login page and ends the session", async ({ page }) => {
+  await loginAsReleaseManager(page);
+  await page.getByRole("button", { name: "Log out" }).click();
+
+  await page.waitForURL(/\/login/);
+  await expect(page.getByRole("button", { name: /Riley Release-Manager/ })).toBeVisible();
+
+  const meStatus = await page.evaluate(async () => {
+    const response = await fetch("/api/auth/me", { credentials: "include" });
+    return response.status;
+  });
+  expect(meStatus).toBe(401);
+
+  // A protected route must not be reachable by navigating straight to it.
+  await page.goto("/deployments");
+  await page.waitForURL(/\/login/);
+});

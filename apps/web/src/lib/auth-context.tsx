@@ -29,8 +29,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const logout = useCallback(async () => {
-    await apiLogout();
-    setUser(null);
+    // Local state is cleared even if the call fails. The user asked to leave,
+    // and the alternative -- staying "signed in" client-side against a
+    // session that may already be gone server-side -- is both confusing and
+    // the worse security posture of the two. A session that outlives this
+    // still expires on its own.
+    try {
+      await apiLogout();
+    } finally {
+      setUser(null);
+    }
   }, []);
 
   const hasScope = useCallback((scope: string) => user?.scopes.includes(scope) ?? false, [user]);
