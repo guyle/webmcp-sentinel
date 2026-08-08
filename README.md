@@ -128,6 +128,8 @@ npm run test:e2e:tier3    # Playwright, tier 3 (optional, not part of CI): real 
 npm run check             # lint + typecheck + test + build
 ```
 
+The E2E suite starts its own server pair on dedicated ports (API 3100, web 5273) against a database that is reset before every run, so it neither reads nor disturbs your dev database — you can leave `npm run dev` running while the tests execute.
+
 All security-relevant tests attach at the HTTP seam — a request against the actual built Express app — not at the level of an individual policy function, because the threat this project defends against is a crafted request bypassing a check, and only an HTTP-level test proves the check is actually wired into the route (`docs/implementation-plan.md` §1.1). The full 20-row adversarial matrix lives in `apps/server/test/security-matrix.test.ts`.
 
 ## Demo walkthrough
