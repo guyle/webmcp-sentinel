@@ -66,7 +66,13 @@ When WebMCP is unavailable, the app is unaffected beyond the absence of the Agen
 apps/web            React + Vite + React Router. Renders UI, detects WebMCP support,
                      registers tools via a narrow AgentToolAdapter, shows the Agent
                      Console, renders server-derived impact previews, lets a human
-                     approve/reject.
+                     approve/reject. Also carries the explanatory layer (a scenario
+                     tour, per-screen "why does it work this way" disclosures, and a
+                     post-write summary of the controls that ran) -- the security
+                     argument is the deliverable, so the app states it rather than
+                     leaving it only in these documents. Styling is hand-written CSS
+                     with no UI framework: a large transitive dependency tree is a
+                     poor trade for a project whose claim is that it can be audited.
 apps/server          Express. Owns authentication, authorization, policy evaluation,
                      approval-request/grant lifecycle, idempotency, write execution,
                      audit persistence, redaction. better-sqlite3 + Drizzle for

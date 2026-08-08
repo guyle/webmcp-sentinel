@@ -49,7 +49,10 @@ Every entry point below converges on the same `apps/server` Express routes, auth
 - **`POST /*/prepare`** — the three write-intent prepare endpoints (`apps/server/src/routes/write-tools.ts`).
 - **`GET /approval-requests/:id`, `POST /:id/approve`, `POST /:id/deny`** — the approval-review flow (`apps/server/src/routes/approvals.ts`).
 - **`POST /*/execute`** — the three final-write endpoints, the only place a state-mutating write actually happens.
+- **`GET /api/releases`, `GET /api/audit`, `GET /api/audit/recent`** — read-only UI-support endpoints (`apps/server/src/routes/ui-support.ts`). Not among the six tools and never registered with WebMCP, but they are real authenticated entry points and are gated on `release:read` like any other read. `/api/audit/recent` returns per-correlation summaries only and is bounded on both the number of traces returned and the number of rows scanned to build them.
 - **Login** — establishes the session; the sole point at which actor identity is determined (never client-asserted afterward).
+
+Note that `GET /approval-requests/:id` returns the request's `parameterHash`. This is deliberate — the review UI shows a reviewer what their approval binds to — and discloses nothing, because every input to that digest (`action`, `environment`, `targetId`, `parameters`) is already present in the same response, so any client could compute it independently. The server recomputes and compares it at execute time regardless of what a client believes it to be.
 
 A request's `source` field (`ui | webmcp | api`) is recorded from an `X-Request-Source` header for audit only; it is client-asserted and never distinguishes one entry point from another for authorization purposes (matrix row 10; see Residual risks).
 

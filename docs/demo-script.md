@@ -1,6 +1,8 @@
 # Demo Script — WebMCP Sentinel
 
-Step-by-step walkthrough of all 8 required demos. Each demo has an authoritative, continuously-verified Playwright spec under `e2e/` — this document is the human-readable narration of the same flow, not a separate claim. Run `npm run test:e2e` to execute all of them automatically.
+Step-by-step walkthrough of all 8 required demos.
+
+> The running app explains these too: **What is this?** in the nav (`/demos`) presents the same eight scenarios framed by the risk each addresses, with a link into the live flow for every one. This document is the scripted version, including the raw `curl` equivalents; use whichever suits you. Each demo has an authoritative, continuously-verified Playwright spec under `e2e/` — this document is the human-readable narration of the same flow, not a separate claim. Run `npm run test:e2e` to execute all of them automatically.
 
 ## Prerequisites
 

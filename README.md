@@ -6,6 +6,8 @@
 
 A security-first reference implementation of a web application that exposes structured tools to AI agents via [WebMCP](https://webmachinelearning.github.io/webmcp/) — without ever delegating authorization, consent, or write execution to the agent or the browser. The pattern (server-enforced *prepare → human review → approve → execute*, with cryptographic binding between what was approved and what runs) applies to any agent-initiated action surface: WebMCP, MCP servers, computer-use agents. WebMCP is the case study.
 
+**The fastest way to understand it is to run it** — the app ships with a built-in tour at `/demos` ("What is this?" in the nav) that walks through all eight scenarios, framed by the risk each one addresses, with a link into the live flow for every one.
+
 **What this demonstrates, concretely:**
 
 - An agent can *propose* any action; only a human, reviewing a **server-derived impact preview**, can approve it — and approval mints a single-use grant **hash-bound to the exact action, environment, target, and parameters** approved. Substitute any of them at execute time and the server rejects it.
@@ -121,7 +123,7 @@ Without WebMCP, the app is unaffected beyond the Agent Console's absence. Every 
 
 ```sh
 npm run test              # Vitest: sentinel-core units, apps/server integration tests (supertest against the built app), apps/web's WebMCP adapter unit tests (jsdom)
-npm run test:e2e          # Playwright, tier 1-2: all 8 required demos (docs/demo-script.md), against a real dev server + a stubbed-but-faithful WebMCP implementation
+npm run test:e2e          # Playwright, tier 1-2: the eight demo scenarios plus UI regression specs, against a real dev server + a stubbed-but-faithful WebMCP implementation
 npm run test:e2e:tier3    # Playwright, tier 3 (optional, not part of CI): real Chrome, skips itself unless real WebMCP support is actually present
 npm run check             # lint + typecheck + test + build
 ```
@@ -130,7 +132,11 @@ All security-relevant tests attach at the HTTP seam — a request against the ac
 
 ## Demo walkthrough
 
-`docs/demo-script.md` has the full step-by-step walkthrough for all 8 required demos, both via the UI/Agent Console and via raw `curl`. Each demo also has a corresponding automated Playwright spec under `e2e/` (`demo1-readonly-status.spec.ts` through `demo8-fallback-flow.spec.ts`) that is the authoritative, continuously-verified version of the same walkthrough.
+Three ways in, in increasing order of detail:
+
+- **In the running app** — `/demos`, linked as **What is this?** in the nav. Each scenario states the risk it addresses, what prevents it, and links straight into the live flow. Screens also carry collapsed "why does it work this way?" explainers, and a completed write shows exactly which server-side controls ran.
+- **`docs/demo-script.md`** — the same eight scenarios as a step-by-step script, both through the UI/Agent Console and via raw `curl`.
+- **`e2e/`** — `demo1-readonly-status.spec.ts` through `demo8-fallback-flow.spec.ts` are the authoritative, continuously-verified version of the same walkthrough; they run on every commit.
 
 ## Security limitations
 
