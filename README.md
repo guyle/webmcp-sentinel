@@ -81,7 +81,7 @@ Data flow for any write-intent action:
 
 ## Local setup
 
-Requires Node.js >= 20.
+Requires Node.js >= 22 (`better-sqlite3` needs it; CI verifies both 22 and 24).
 
 ```sh
 npm install
