@@ -3,7 +3,9 @@ import { useNavigate } from "react-router-dom";
 import type { Environment } from "sentinel-core";
 import { fetchReleaseStatus, fetchReleases, prepareReleaseRollback, ApiError } from "../lib/api.js";
 import { ScopeGatedButton } from "../components/ScopeGatedButton.js";
+import { Alert, Badge, Timestamp } from "../components/ui.js";
 
+/** `release_rollback` has no rule at all on development (see packages/sentinel-core/src/domain/risk.ts) -- the transition doesn't exist, so there is no scope that could authorize it. */
 const ROLLBACK_SCOPE_BY_ENVIRONMENT: Partial<Record<Environment, string>> = {
   staging: "staging:rollback",
   production: "production:rollback",
@@ -51,64 +53,78 @@ export function DashboardPage() {
     }
   }
 
-  if (loading) return <p>Loading...</p>;
+  if (loading) return <p className="loading">Loading…</p>;
 
   return (
     <section>
       <h1>Release status</h1>
-      {error ? <p role="alert">{error}</p> : null}
-      <table>
-        <thead>
-          <tr>
-            <th>Environment</th>
-            <th>Active release</th>
-            <th>Active since</th>
-            <th>Roll back to</th>
-          </tr>
-        </thead>
-        <tbody>
-          {environments.map((row) => {
-            const rollbackScope = ROLLBACK_SCOPE_BY_ENVIRONMENT[row.environment];
-            const candidates = releases.filter((release) => release.id !== row.activeRelease?.id);
+      <p className="page-intro">
+        Which release is live in each environment, derived from deployment history rather than stored. Rolling back
+        doesn&apos;t happen here — it creates a proposal that a human must review and approve.
+      </p>
 
-            return (
-              <tr key={row.environment}>
-                <td>{row.environment}</td>
-                <td>{row.activeRelease ? row.activeRelease.version : "(none)"}</td>
-                <td>{row.activeSince ? new Date(row.activeSince).toISOString() : "-"}</td>
-                <td>
-                  {rollbackScope ? (
-                    <>
-                      <select
-                        value={selectedRelease[row.environment] ?? ""}
-                        onChange={(event) =>
-                          setSelectedRelease((prev) => ({ ...prev, [row.environment]: event.target.value }))
-                        }
-                      >
-                        <option value="">Select a release...</option>
-                        {candidates.map((release) => (
-                          <option key={release.id} value={release.id}>
-                            {release.version}
-                          </option>
-                        ))}
-                      </select>
-                      <ScopeGatedButton
-                        requiredScope={rollbackScope}
-                        disabled={!selectedRelease[row.environment]}
-                        onClick={() => void handleRollback(row.environment)}
-                      >
-                        Roll back
-                      </ScopeGatedButton>
-                    </>
-                  ) : (
-                    <span>Not available for {row.environment}</span>
-                  )}
-                </td>
+      {error ? <Alert tone="error">{error}</Alert> : null}
+
+      <div className="card">
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Environment</th>
+                <th>Active release</th>
+                <th>Active since</th>
+                <th>Roll back to</th>
               </tr>
-            );
-          })}
-        </tbody>
-      </table>
+            </thead>
+            <tbody>
+              {environments.map((row) => {
+                const rollbackScope = ROLLBACK_SCOPE_BY_ENVIRONMENT[row.environment];
+                const candidates = releases.filter((release) => release.id !== row.activeRelease?.id);
+
+                return (
+                  <tr key={row.environment}>
+                    <td>
+                      <Badge tone={row.environment === "production" ? "deny" : "neutral"}>{row.environment}</Badge>
+                    </td>
+                    <td>{row.activeRelease ? <strong>{row.activeRelease.version}</strong> : <span className="hint">none</span>}</td>
+                    <td>{row.activeSince ? <Timestamp value={row.activeSince} /> : <span className="hint">—</span>}</td>
+                    <td>
+                      {rollbackScope ? (
+                        <div className="row">
+                          <select
+                            aria-label={`Rollback target for ${row.environment}`}
+                            style={{ width: "auto", marginTop: 0 }}
+                            value={selectedRelease[row.environment] ?? ""}
+                            onChange={(event) =>
+                              setSelectedRelease((prev) => ({ ...prev, [row.environment]: event.target.value }))
+                            }
+                          >
+                            <option value="">Select a release…</option>
+                            {candidates.map((release) => (
+                              <option key={release.id} value={release.id}>
+                                {release.version}
+                              </option>
+                            ))}
+                          </select>
+                          <ScopeGatedButton
+                            requiredScope={rollbackScope}
+                            disabled={!selectedRelease[row.environment]}
+                            onClick={() => void handleRollback(row.environment)}
+                          >
+                            Propose rollback
+                          </ScopeGatedButton>
+                        </div>
+                      ) : (
+                        <span className="hint">Not available on {row.environment}</span>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
     </section>
   );
 }

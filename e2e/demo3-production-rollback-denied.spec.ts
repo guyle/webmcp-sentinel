@@ -32,10 +32,11 @@ test("Demo 3: a user without production:rollback cannot prepare a production rol
   expect(body.error.code).toBe("INSUFFICIENT_SCOPE");
 
   await page.goto(`/audit?correlationId=${body.correlationId}`);
-  const deniedRow = page.locator("table tbody tr", { has: page.locator("td:nth-child(2)", { hasText: "authorization_decision" }) });
-  await expect(deniedRow).toHaveCount(1);
-  await expect(deniedRow.locator("td").nth(7)).toHaveText("deny");
-  await expect(deniedRow.locator("td").nth(11)).toHaveText("INSUFFICIENT_SCOPE");
-  // No approval request exists for this attempt at all.
-  await expect(deniedRow.locator("td").nth(8)).toHaveText("-");
+  const deniedEntry = page.locator(".tl-body").filter({ has: page.locator(".tl-event", { hasText: "authorization_decision" }) });
+  await expect(deniedEntry).toHaveCount(1);
+  await expect(deniedEntry).toContainText("INSUFFICIENT_SCOPE");
+  await expect(deniedEntry).toContainText("failure");
+  // No approval request was ever created for this attempt -- the trace has no
+  // approval-lifecycle events at all, only the request and its refusal.
+  await expect(page.locator(".tl-event").filter({ hasText: "approval_request_created" })).toHaveCount(0);
 });

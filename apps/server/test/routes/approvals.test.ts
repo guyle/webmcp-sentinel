@@ -53,7 +53,13 @@ describe("GET /api/approval-requests/:id", () => {
     // resubmit them, and they aren't secrets (revised from the original
     // Phase 6 decision; see the doc comment on ApprovalRequestViewSchema).
     expect(response.body.parameters).toEqual({ deploymentId: harness.seed.deployments.v120Staging });
-    expect(response.body.parameterHash).toBeUndefined();
+    // parameterHash IS included, and must match what the request was actually
+    // bound with -- the review screen shows the reviewer what their approval
+    // commits to. Publishing it discloses nothing: every input to the digest
+    // ({action, environment, targetId, parameters}) is already in this same
+    // response, so any client could compute it. See ApprovalRequestViewSchema.
+    const storedRow = harness.db.db.select().from(approvalRequests).where(eq(approvalRequests.id, approvalRequestId)).get();
+    expect(response.body.parameterHash).toBe(storedRow?.parameterHash);
   });
 
   it("returns 404 for a nonexistent id", async () => {

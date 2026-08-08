@@ -166,6 +166,7 @@ export function createApprovalsRouter(deps: AppDeps, auditLog: AuditLogger): Rou
       riskCategory: effectiveRow.riskCategory,
       requiredScope: effectiveRow.requiredScope,
       parameters: effectiveRow.parameters,
+      parameterHash: effectiveRow.parameterHash,
       impactPreview: effectiveRow.impactPreview,
       status: effectiveRow.status,
       expiresAt: effectiveRow.expiresAt,

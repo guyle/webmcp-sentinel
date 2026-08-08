@@ -78,7 +78,8 @@ export function AgentConsole() {
   if (tools.length === 0) return null;
 
   return (
-    <section aria-label="Agent Console" data-dev-tool="true">
+    <section className="agent-console" aria-label="Agent Console" data-dev-tool="true">
+      <div className="card">
       <h2>Agent Console (dev tool)</h2>
       <p>
         <em>
@@ -101,11 +102,12 @@ export function AgentConsole() {
         Arguments (JSON)
         <textarea value={argsText} onChange={(event) => setArgsText(event.target.value)} rows={4} />
       </label>
-      <button type="button" disabled={!selectedName || invoking} onClick={() => void handleInvoke()}>
+      <button type="button" className="btn-primary" disabled={!selectedName || invoking} onClick={() => void handleInvoke()}>
         {invoking ? "Invoking..." : "Invoke"}
       </button>
-      {error ? <p role="alert">{error}</p> : null}
-      {result ? <pre>{result}</pre> : null}
+      {error ? <p className="alert alert-error" role="alert">{error}</p> : null}
+      {result ? <pre className="console-out">{result}</pre> : null}
+      </div>
     </section>
   );
 }

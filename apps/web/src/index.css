@@ -1,0 +1,344 @@
+/*
+ * Hand-written, zero dependencies. A UI framework would add a large
+ * transitive tree to a project whose entire argument is "you can audit this
+ * yourself" -- for an app this size that trade isn't worth it.
+ *
+ * The organizing idea is PROVENANCE. Every value a reviewer sees is one of:
+ *   - server-derived  (--trusted)   : computed by apps/server from its own data
+ *   - caller-supplied (--unverified): came from the agent/requester, echoed back
+ *   - stored untrusted(--untrusted) : user/external content, rendered inert
+ * Those three treatments are the visual language of the whole app, because
+ * telling them apart is the security skill this project exists to teach.
+ */
+
+:root {
+  --bg: #f7f8fa;
+  --surface: #ffffff;
+  --surface-sunken: #f0f2f5;
+  --border: #dfe3e8;
+  --border-strong: #c3cad3;
+
+  --text: #1a1f26;
+  --text-muted: #5c6672;
+  --text-faint: #8b95a1;
+
+  --trusted: #1d63d1;
+  --trusted-bg: #eef4fd;
+  --unverified: #a1620a;
+  --unverified-bg: #fdf6e8;
+  --untrusted: #8a4b12;
+  --untrusted-bg: #fdf1e7;
+
+  --allow: #127a4a;
+  --allow-bg: #eaf7f0;
+  --deny: #c02a37;
+  --deny-bg: #fdeef0;
+
+  --accent: #1d63d1;
+  --focus: #1d63d1;
+
+  --radius: 8px;
+  --radius-sm: 5px;
+  --gap: 1rem;
+
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12151a;
+    --surface: #1a1e25;
+    --surface-sunken: #14181e;
+    --border: #2b323c;
+    --border-strong: #3d4650;
+
+    --text: #e6eaef;
+    --text-muted: #9aa5b1;
+    --text-faint: #6b7683;
+
+    --trusted: #6ba3f5;
+    --trusted-bg: #17233a;
+    --unverified: #e0a944;
+    --unverified-bg: #2e2618;
+    --untrusted: #e09456;
+    --untrusted-bg: #2e2018;
+
+    --allow: #4cc38a;
+    --allow-bg: #16271f;
+    --deny: #f2707d;
+    --deny-bg: #2e1a1d;
+
+    --accent: #6ba3f5;
+    --focus: #6ba3f5;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 { line-height: 1.25; margin: 0 0 0.5rem; font-weight: 650; letter-spacing: -0.01em; }
+h1 { font-size: 1.5rem; }
+h2 { font-size: 1.125rem; }
+h3 { font-size: 0.95rem; }
+p { margin: 0 0 0.75rem; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 3px; }
+
+code, .mono { font-family: var(--mono); font-size: 0.85em; }
+
+/* ---------- layout ---------- */
+
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  flex-wrap: wrap;
+  padding: 0.75rem 1.5rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand { font-weight: 700; letter-spacing: -0.02em; margin-right: 0.5rem; }
+.brand span { color: var(--text-faint); font-weight: 400; }
+
+.app-nav { display: flex; gap: 0.25rem; flex: 1; }
+.app-nav a {
+  padding: 0.35rem 0.7rem;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  font-weight: 500;
+}
+.app-nav a:hover { background: var(--surface-sunken); text-decoration: none; }
+.app-nav a.active { background: var(--trusted-bg); color: var(--trusted); }
+
+.app-main { max-width: 1080px; margin: 0 auto; padding: 1.75rem 1.5rem 4rem; }
+
+.identity { display: flex; align-items: center; gap: 0.6rem; font-size: 0.85rem; }
+.identity-name { font-weight: 600; }
+.scopes { display: flex; gap: 0.25rem; flex-wrap: wrap; }
+
+.page-intro { color: var(--text-muted); max-width: 68ch; margin-bottom: 1.25rem; }
+
+/* ---------- surfaces ---------- */
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.1rem 1.25rem;
+  margin-bottom: 1rem;
+}
+.card > h2:first-child, .card > h3:first-child { margin-top: 0; }
+
+.stack { display: flex; flex-direction: column; gap: 1rem; }
+.row { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+.spread { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
+
+/* ---------- badges / pills ---------- */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+.badge-neutral { background: var(--surface-sunken); color: var(--text-muted); border-color: var(--border); }
+.badge-trusted { background: var(--trusted-bg); color: var(--trusted); border-color: color-mix(in srgb, var(--trusted) 25%, transparent); }
+.badge-unverified { background: var(--unverified-bg); color: var(--unverified); border-color: color-mix(in srgb, var(--unverified) 30%, transparent); }
+.badge-allow { background: var(--allow-bg); color: var(--allow); border-color: color-mix(in srgb, var(--allow) 25%, transparent); }
+.badge-deny { background: var(--deny-bg); color: var(--deny); border-color: color-mix(in srgb, var(--deny) 25%, transparent); }
+.badge-scope { font-family: var(--mono); font-size: 0.7rem; font-weight: 500; }
+
+/* ---------- provenance fields ---------- */
+
+.fields { display: grid; grid-template-columns: minmax(9rem, auto) 1fr; gap: 0.4rem 1rem; margin: 0; }
+.fields dt { color: var(--text-muted); font-size: 0.85rem; }
+.fields dd { margin: 0; }
+
+.provenance {
+  border-left: 3px solid var(--border-strong);
+  padding: 0.55rem 0.8rem;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--surface-sunken);
+}
+.provenance + .provenance { margin-top: 0.4rem; }
+.provenance-trusted { border-left-color: var(--trusted); background: var(--trusted-bg); }
+.provenance-unverified { border-left-color: var(--unverified); background: var(--unverified-bg); border-left-style: dashed; }
+.provenance-label { display: block; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.1rem; }
+.provenance-value { font-weight: 550; }
+.provenance-note { display: block; font-size: 0.75rem; color: var(--unverified); margin-top: 0.15rem; }
+
+.legend { display: flex; gap: 1rem; flex-wrap: wrap; font-size: 0.8rem; color: var(--text-muted); margin-top: 0.75rem; }
+.legend-swatch { display: inline-block; width: 0.65rem; height: 0.65rem; border-radius: 2px; margin-right: 0.35rem; vertical-align: baseline; }
+
+/* ---------- untrusted content quarantine ---------- */
+
+.untrusted-region {
+  border: 1px dashed var(--untrusted);
+  background: var(--untrusted-bg);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem 0.9rem;
+}
+.untrusted-banner { font-size: 0.8rem; color: var(--untrusted); margin-bottom: 0.6rem; font-weight: 500; }
+.comment { padding: 0.5rem 0; border-top: 1px solid color-mix(in srgb, var(--untrusted) 20%, transparent); }
+.comment:first-of-type { border-top: none; }
+.comment-meta { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.15rem; }
+.comment-body { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* ---------- steps ---------- */
+
+.stepper { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 1.25rem; list-style: none; padding: 0; }
+.step {
+  display: flex; align-items: center; gap: 0.45rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 0.82rem;
+  color: var(--text-faint);
+}
+.step-num {
+  display: grid; place-items: center;
+  width: 1.25rem; height: 1.25rem; border-radius: 50%;
+  background: var(--surface-sunken); color: var(--text-faint);
+  font-size: 0.7rem; font-weight: 700;
+}
+.step-done { color: var(--allow); border-color: color-mix(in srgb, var(--allow) 30%, transparent); }
+.step-done .step-num { background: var(--allow-bg); color: var(--allow); }
+.step-current { color: var(--trusted); border-color: var(--trusted); background: var(--trusted-bg); font-weight: 600; }
+.step-current .step-num { background: var(--trusted); color: #fff; }
+
+/* ---------- tables ---------- */
+
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+thead th {
+  text-align: left; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em;
+  color: var(--text-faint); font-weight: 600;
+  padding: 0.5rem 0.7rem; border-bottom: 1px solid var(--border);
+}
+tbody td { padding: 0.6rem 0.7rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+tbody tr:last-child td { border-bottom: none; }
+.table-wrap { overflow-x: auto; }
+
+/* ---------- forms / buttons ---------- */
+
+label { display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.75rem; }
+input[type="text"], input[type="email"], input[type="password"], select, textarea {
+  display: block; width: 100%; margin-top: 0.25rem;
+  padding: 0.45rem 0.6rem;
+  font: inherit; color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+}
+textarea { font-family: var(--mono); font-size: 0.85em; resize: vertical; }
+.input-inline { display: flex; gap: 0.5rem; align-items: flex-end; flex-wrap: wrap; }
+.input-inline label { flex: 1; min-width: 18rem; margin-bottom: 0; }
+
+button {
+  font: inherit; font-weight: 550;
+  padding: 0.45rem 0.9rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+button:hover:not(:disabled) { border-color: var(--text-faint); }
+
+/* A disabled control must read as inert at a glance, not as a slightly faded
+   live one -- the "show but disable" decision only communicates anything if
+   the disabled state is unmistakable. */
+button:disabled {
+  cursor: not-allowed;
+  background: var(--surface-sunken);
+  border-color: var(--border);
+  color: var(--text-faint);
+}
+
+.btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
+.btn-danger { color: var(--deny); border-color: color-mix(in srgb, var(--deny) 40%, transparent); }
+
+/* A denied control states its reason inline -- a title tooltip nobody hovers
+   leaves the "show but disable" decision (ADR-0001) undemonstrated. */
+.gated { display: inline-flex; flex-direction: column; gap: 0.15rem; }
+.gated-reason { font-size: 0.73rem; color: var(--deny); display: flex; align-items: center; gap: 0.25rem; }
+
+/* ---------- messages ---------- */
+
+.alert { border-radius: var(--radius-sm); padding: 0.6rem 0.85rem; margin-bottom: 1rem; font-size: 0.9rem; border: 1px solid; }
+.alert-error { background: var(--deny-bg); color: var(--deny); border-color: color-mix(in srgb, var(--deny) 30%, transparent); }
+.alert-success { background: var(--allow-bg); color: var(--allow); border-color: color-mix(in srgb, var(--allow) 30%, transparent); }
+.alert-info { background: var(--trusted-bg); color: var(--trusted); border-color: color-mix(in srgb, var(--trusted) 25%, transparent); }
+
+.empty { color: var(--text-faint); padding: 1.5rem; text-align: center; }
+.loading { color: var(--text-faint); padding: 1.5rem; }
+
+.hint { font-size: 0.8rem; color: var(--text-muted); }
+.hash { font-family: var(--mono); font-size: 0.78rem; color: var(--text-muted); overflow-wrap: anywhere; }
+
+/* ---------- login ---------- */
+
+.login-shell { min-height: 100vh; display: grid; place-items: center; padding: 2rem 1.25rem; }
+.login-card { width: min(45rem, 100%); }
+.login-tagline { color: var(--text-muted); margin-bottom: 1.5rem; max-width: 60ch; }
+
+.persona-grid { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+.persona {
+  text-align: left; padding: 0.9rem 1rem; height: 100%;
+  display: flex; flex-direction: column; gap: 0.4rem;
+  border-radius: var(--radius);
+}
+.persona:hover:not(:disabled) { border-color: var(--accent); background: var(--trusted-bg); }
+.persona-name { font-weight: 650; }
+.persona-role { font-size: 0.8rem; color: var(--text-muted); }
+.persona-cant { font-size: 0.75rem; color: var(--deny); margin-top: auto; }
+
+/* ---------- audit timeline ---------- */
+
+.timeline { list-style: none; margin: 0; padding: 0; }
+.tl-item { display: grid; grid-template-columns: 1.6rem 1fr; gap: 0.75rem; }
+.tl-rail { display: flex; flex-direction: column; align-items: center; }
+.tl-dot { width: 0.7rem; height: 0.7rem; border-radius: 50%; margin-top: 0.55rem; background: var(--border-strong); flex: none; }
+.tl-dot-allow { background: var(--allow); }
+.tl-dot-deny { background: var(--deny); }
+.tl-line { width: 2px; flex: 1; background: var(--border); min-height: 0.5rem; }
+.tl-body { padding-bottom: 0.9rem; min-width: 0; }
+.tl-head { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+.tl-event { font-weight: 600; font-family: var(--mono); font-size: 0.82rem; }
+.tl-time { font-size: 0.75rem; color: var(--text-faint); }
+.tl-detail { font-size: 0.82rem; color: var(--text-muted); margin-top: 0.15rem; display: flex; gap: 0.75rem; flex-wrap: wrap; }
+.tl-phase { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-faint); font-weight: 700; margin: 0.75rem 0 0.35rem; }
+.tl-phase:first-child { margin-top: 0; }
+
+/* ---------- agent console ---------- */
+
+.agent-console {
+  max-width: 1080px; margin: 0 auto 3rem; padding: 0 1.5rem;
+}
+.agent-console .card { border-style: dashed; border-color: var(--border-strong); }
+.console-out {
+  background: var(--surface-sunken); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 0.7rem 0.85rem;
+  font-family: var(--mono); font-size: 0.8rem;
+  white-space: pre-wrap; overflow-wrap: anywhere; max-height: 20rem; overflow: auto;
+  margin: 0.75rem 0 0;
+}

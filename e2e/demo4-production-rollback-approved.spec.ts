@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { loginAsProductionApprover } from "./helpers.js";
+import { loginAsProductionApprover, expectAuditEvent } from "./helpers.js";
 import { installStubbedWebMcp, waitForToolRegistered, invokeAgentTool } from "./stub-webmcp.js";
 
 /**
@@ -34,8 +34,9 @@ test("Demo 4: an authorized user approves and executes a production rollback wit
   expect(prepared.impactPreview).toBeTruthy();
 
   await page.goto(`/approvals/${prepared.approvalRequestId}`);
-  await expect(page.getByRole("heading", { name: "Approval request" })).toBeVisible();
-  await expect(page.getByText("write_high")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Roll back a release" })).toBeVisible();
+  // write_high surfaces to the reviewer as an explicit high-risk marker.
+  await expect(page.getByText("high risk")).toBeVisible();
 
   const reasonInput = page.getByLabel("Reason (required for high-risk actions)");
   await expect(reasonInput).toBeVisible();
@@ -60,12 +61,11 @@ test("Demo 4: an authorized user approves and executes a production rollback wit
   await expect(page.getByRole("heading", { name: "Execute" })).toBeVisible();
 
   await page.getByRole("button", { name: "Execute now" }).click();
-  await expect(page.getByText("Executed successfully.")).toBeVisible();
+  await expect(page.getByText("Executed once.")).toBeVisible();
 
-  await page.getByRole("link", { name: "View audit trace" }).click();
+  await page.getByRole("link", { name: /View the full audit trace/ }).click();
   await page.waitForURL(/\/audit\?correlationId=/);
-  const eventTypeCells = page.locator("table tbody tr td:nth-child(2)");
-  await expect(eventTypeCells.filter({ hasText: "approval_granted" })).toHaveCount(1);
-  await expect(eventTypeCells.filter({ hasText: "approval_consumed" })).toHaveCount(1);
-  await expect(eventTypeCells.filter({ hasText: "write_succeeded" })).toHaveCount(1);
+  await expectAuditEvent(page, "approval_granted");
+  await expectAuditEvent(page, "approval_consumed");
+  await expectAuditEvent(page, "write_succeeded");
 });

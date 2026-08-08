@@ -34,7 +34,7 @@ test("Demo 6: replaying a consumed approval grant is rejected", async ({ page })
   const { approvalGrantId } = (await approveResponse.json()) as { approvalGrantId: string };
 
   await page.getByRole("button", { name: "Execute now" }).click();
-  await expect(page.getByText("Executed successfully.")).toBeVisible();
+  await expect(page.getByText("Executed once.")).toBeVisible();
 
   // Replay with the same (now-consumed) grant, the same parameters, and a
   // fresh idempotency key -- the grant itself is single-use regardless of

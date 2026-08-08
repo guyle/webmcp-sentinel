@@ -16,7 +16,7 @@ npm run dev -w apps/server   # http://localhost:3000, seeds sentinel.db on first
 npm run dev -w apps/web      # http://localhost:5173
 ```
 
-Sign in at `http://localhost:5173/login`. Seed users (all share the password `sentinel-demo-2026`, see `apps/server/src/seed/seed-data.ts`):
+Sign in at `http://localhost:5173/login`, which presents the seeded personas as one-click buttons. All share the password `sentinel-demo-2026` for the `curl` flows below (see `apps/server/src/seed/seed-data.ts`):
 
 | Email | Scopes |
 |---|---|
@@ -54,7 +54,7 @@ Automated: `e2e/demo1-readonly-status.spec.ts`.
 
 *A browser agent asks to retry a failed staging deployment.*
 
-**Via the Agent Console:** invoke `list_failed_deployments` with `{"environment": "staging"}` to find a `deploymentId`, then invoke `prepare_deployment_retry` with `{"deploymentId": "<that id>"}`. Copy the returned `approvalRequestId` and navigate to `/approvals/<id>` in the ordinary UI. Review the impact preview, click **Approve**, then **Execute now**. Follow **View audit trace**.
+**Via the Agent Console:** invoke `list_failed_deployments` with `{"environment": "staging"}` to find a `deploymentId`, then invoke `prepare_deployment_retry` with `{"deploymentId": "<that id>"}`. Copy the returned `approvalRequestId` and navigate to `/approvals/<id>` in the ordinary UI. Review the impact preview, click **Approve**, then **Execute now**. Follow **View the full audit trace**.
 
 **Via curl** (prepare only — approve/execute go through the UI in this demo, deliberately, since that's the point):
 
@@ -145,7 +145,7 @@ Automated: `e2e/demo7-inert-content.spec.ts`.
 
 *Run without WebMCP support.*
 
-In any browser without WebMCP (i.e. almost any browser, including stock Playwright Chromium — see `docs/limits.md`), the Agent Console never appears, but every other flow is unaffected. Sign in, go to **Deployments**, click **Retry** on the production failure, approve, execute, and follow the audit trace — the identical `prepare → preview → approval → execution` pipeline, driven entirely through the ordinary UI.
+In any browser without WebMCP (i.e. almost any browser, including stock Playwright Chromium — see `docs/limits.md`), the Agent Console never appears, but every other flow is unaffected. Sign in, go to **Deployments**, click **Propose retry** on the production failure, approve, execute, and follow the audit trace — the identical `prepare → preview → approval → execution` pipeline, driven entirely through the ordinary UI.
 
 **Expected outcome:** functionally and security-wise identical to the WebMCP path — same server endpoints, same approval pipeline, same audit-event types (only `requestSource: "ui"` throughout, instead of a `webmcp`/`ui` split).
 

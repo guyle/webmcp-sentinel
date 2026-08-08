@@ -2,6 +2,8 @@ import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../lib/auth-context.js";
 import { useRegisterAgentTools } from "../webmcp/use-register-agent-tools.js";
 import { AgentConsole } from "./AgentConsole.js";
+import { WebMcpStatus } from "./WebMcpStatus.js";
+import { Badge } from "./ui.js";
 
 export function Layout() {
   const { user, logout } = useAuth();
@@ -15,18 +17,29 @@ export function Layout() {
   }
 
   return (
-    <div>
-      <header>
-        <nav>
-          <NavLink to="/">Dashboard</NavLink>
+    <>
+      <header className="app-header">
+        <span className="brand">
+          WebMCP <span>Sentinel</span>
+        </span>
+        <nav className="app-nav">
+          <NavLink to="/" end>
+            Dashboard
+          </NavLink>
           <NavLink to="/deployments">Deployments</NavLink>
           <NavLink to="/incidents">Incidents</NavLink>
           <NavLink to="/audit">Audit</NavLink>
         </nav>
+        <WebMcpStatus />
         {user ? (
-          <div>
-            <span>
-              {user.name} ({user.scopes.join(", ")})
+          <div className="identity">
+            <span className="identity-name">{user.name}</span>
+            <span className="scopes">
+              {user.scopes.map((scope) => (
+                <Badge key={scope} tone="trusted" mono>
+                  {scope}
+                </Badge>
+              ))}
             </span>
             <button type="button" onClick={() => void handleLogout()}>
               Log out
@@ -34,10 +47,10 @@ export function Layout() {
           </div>
         ) : null}
       </header>
-      <main>
+      <main className="app-main">
         <Outlet />
       </main>
       <AgentConsole />
-    </div>
+    </>
   );
 }

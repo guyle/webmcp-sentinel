@@ -34,6 +34,8 @@ Created by a `prepare_*` call once input validation, target resolution, scope au
 
 **States**: `pending → approved | denied | expired`. Terminal once `approved`, `denied`, or `expired` — no transition leaves any of those three states. Schema: `APPROVAL_REQUEST_STATUSES` in `packages/sentinel-core/src/tools/approval-review.ts`.
 
+The review screen shows the reviewer the request's `parameterHash` alongside the impact preview, so that approving reads as a commitment to one exact tuple rather than a general permission. Disclosing the digest is safe: every input to it is already present in the same response, and it is recomputed and compared server-side at execute time regardless of what any client believes it to be.
+
 **Bound at creation** (persisted on the row, `apps/server/src/db/schema.ts` / `write-tools.ts`):
 - `action`, `environment`, `targetId`
 - `requestedByUserId` (the preparing actor)

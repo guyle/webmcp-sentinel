@@ -3,6 +3,7 @@ import { asc, eq, sql } from "drizzle-orm";
 import {
   authorizeScope,
   redact,
+  AuditRecentResponseSchema,
   AuditTraceQuerySchema,
   AuditTraceResponseSchema,
   ReleasesListResponseSchema,
@@ -11,6 +12,10 @@ import type { AppDeps } from "../app.js";
 import { auditEvents, releases } from "../db/schema.js";
 import { sendError } from "../http/errors.js";
 import { requireSession } from "../http/session.js";
+
+/** Bounded like every other read surface (see the LIMIT on the read tools): the number of traces summarized, and the number of raw rows scanned to build them. */
+const RECENT_TRACE_LIMIT = 20;
+const RECENT_TRACE_SCAN_LIMIT = 1000;
 
 /**
  * Endpoints the web UI needs that are NOT among the brief's six tools and
@@ -43,6 +48,67 @@ export function createUiSupportRouter(deps: AppDeps): Router {
     });
 
     res.status(200).json(redact(response));
+  });
+
+  // Registered before "/audit" so Express matches the literal segment rather
+  // than treating it as part of the broader audit route's query handling.
+  router.get("/audit/recent", sessionMiddleware, (req, res) => {
+    const actor = req.actor;
+    if (!actor) {
+      sendError(res, 500, "INTERNAL_ERROR");
+      return;
+    }
+
+    const decision = authorizeScope(actor.scopes, "release:read");
+    if (!decision.allowed) {
+      sendError(res, 403, decision.reasonCode);
+      return;
+    }
+
+    // Grouped in application code rather than SQL: the aggregate this needs
+    // (an outcome derived by precedence across a correlation's events, not a
+    // plain MAX/COUNT) is clearer as an explicit fold, and the scan is
+    // bounded above so it stays O(constant) regardless of table growth.
+    const rows = deps.db
+      .select()
+      .from(auditEvents)
+      .orderBy(sql`occurred_at DESC, rowid DESC`)
+      .limit(RECENT_TRACE_SCAN_LIMIT)
+      .all();
+
+    const grouped = new Map<string, { action: string; startedAt: number; eventCount: number; failed: boolean; succeeded: boolean; requestSource: string }>();
+    for (const row of rows) {
+      const existing = grouped.get(row.correlationId);
+      if (existing) {
+        existing.eventCount += 1;
+        existing.startedAt = Math.min(existing.startedAt, row.occurredAt);
+        existing.failed ||= row.outcome === "failure";
+        existing.succeeded ||= row.outcome === "success";
+        continue;
+      }
+      grouped.set(row.correlationId, {
+        action: row.action,
+        startedAt: row.occurredAt,
+        eventCount: 1,
+        failed: row.outcome === "failure",
+        succeeded: row.outcome === "success",
+        requestSource: row.requestSource,
+      });
+    }
+
+    const traces = Array.from(grouped.entries())
+      .sort((a, b) => b[1].startedAt - a[1].startedAt)
+      .slice(0, RECENT_TRACE_LIMIT)
+      .map(([correlationId, summary]) => ({
+        correlationId,
+        action: summary.action,
+        startedAt: summary.startedAt,
+        eventCount: summary.eventCount,
+        outcome: summary.failed ? "failure" : summary.succeeded ? "success" : "pending",
+        requestSource: summary.requestSource,
+      }));
+
+    res.status(200).json(redact(AuditRecentResponseSchema.parse({ traces })));
   });
 
   router.get("/audit", sessionMiddleware, (req, res) => {

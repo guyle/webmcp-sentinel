@@ -9,6 +9,7 @@ import type {
   DenyResponse,
   ReleasesListResponse,
   AuditTraceResponse,
+  AuditRecentResponse,
   Environment,
   IncidentSeverity,
 } from "sentinel-core";
@@ -183,4 +184,8 @@ export function fetchReleases(): Promise<ReleasesListResponse> {
 
 export function fetchAuditTrace(correlationId: string): Promise<AuditTraceResponse> {
   return get(`/api/audit?correlationId=${encodeURIComponent(correlationId)}`);
+}
+
+export function fetchRecentAuditTraces(): Promise<AuditRecentResponse> {
+  return get("/api/audit/recent");
 }

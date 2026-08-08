@@ -34,12 +34,11 @@ test("Demo 1: a browser agent reads failed production deployments via WebMCP", a
 
   const httpBody = (await httpResponse.json()) as { correlationId: string };
   await page.goto(`/audit?correlationId=${httpBody.correlationId}`);
-  const rows = page.locator("table tbody tr");
-  await expect(rows).toHaveCount(1);
-  await expect(rows.first().locator("td").nth(1)).toHaveText("read_succeeded");
+  // A read is a single terminal event -- no approval lifecycle at all.
+  const events = page.locator(".tl-event");
+  await expect(events).toHaveCount(1);
+  await expect(events.first()).toHaveText("read_succeeded");
   // Recorded as webmcp, not ui -- descriptive metadata only, per
   // docs/implementation-plan.md §1.4, but it should still be visible here.
-  await expect(rows.first().locator("td").nth(3)).toHaveText("webmcp");
-  // No approval was created by a read.
-  await expect(rows.first().locator("td").nth(8)).toHaveText("-");
+  await expect(page.locator(".tl-body").first()).toContainText("webmcp");
 });

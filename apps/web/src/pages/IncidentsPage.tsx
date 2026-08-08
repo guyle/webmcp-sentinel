@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import type { Environment, IncidentSeverity } from "sentinel-core";
 import { fetchIncidentSummary, prepareIncidentCreation, ApiError } from "../lib/api.js";
 import { ScopeGatedButton } from "../components/ScopeGatedButton.js";
+import { Alert, Badge, Timestamp } from "../components/ui.js";
 
 interface CommentRow {
   readonly author: string;
@@ -32,15 +33,12 @@ export function IncidentsPage() {
   const [severity, setSeverity] = useState<IncidentSeverity>("medium");
   const navigate = useNavigate();
 
-  function load() {
-    setLoading(true);
+  useEffect(() => {
     fetchIncidentSummary()
       .then((response) => setIncidents(response.data.incidents))
       .catch((err: unknown) => setError(err instanceof ApiError ? err.message : "Failed to load incidents."))
       .finally(() => setLoading(false));
-  }
-
-  useEffect(load, []);
+  }, []);
 
   async function handleReport(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -53,61 +51,80 @@ export function IncidentsPage() {
     }
   }
 
-  if (loading) return <p>Loading...</p>;
+  if (loading) return <p className="loading">Loading…</p>;
 
   return (
     <section>
       <h1>Incidents</h1>
-      {error ? <p role="alert">{error}</p> : null}
+      <p className="page-intro">
+        Incident comments are the canonical untrusted-content surface in this app: they may be written by anyone, or
+        forwarded from an external system. They are displayed as inert data and are never interpreted as instructions
+        by the server or by an agent reading them.
+      </p>
 
-      <form onSubmit={(event) => void handleReport(event)}>
+      {error ? <Alert tone="error">{error}</Alert> : null}
+
+      <div className="card">
         <h2>Report an incident</h2>
-        <label>
-          Environment
-          <select value={environment} onChange={(event) => setEnvironment(event.target.value as Environment)}>
-            {ENVIRONMENTS.map((env) => (
-              <option key={env} value={env}>
-                {env}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Title
-          <input value={title} onChange={(event) => setTitle(event.target.value)} required maxLength={200} />
-        </label>
-        <label>
-          Severity
-          <select value={severity} onChange={(event) => setSeverity(event.target.value as IncidentSeverity)}>
-            {SEVERITIES.map((sev) => (
-              <option key={sev} value={sev}>
-                {sev}
-              </option>
-            ))}
-          </select>
-        </label>
-        <ScopeGatedButton requiredScope="incident:create" type="submit">
-          Report incident
-        </ScopeGatedButton>
-      </form>
+        <form onSubmit={(event) => void handleReport(event)}>
+          <div className="row" style={{ alignItems: "flex-start" }}>
+            <label style={{ flex: "0 0 10rem" }}>
+              Environment
+              <select value={environment} onChange={(event) => setEnvironment(event.target.value as Environment)}>
+                {ENVIRONMENTS.map((env) => (
+                  <option key={env} value={env}>
+                    {env}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label style={{ flex: 1, minWidth: "16rem" }}>
+              Title
+              <input type="text" value={title} onChange={(event) => setTitle(event.target.value)} required maxLength={200} />
+            </label>
+            <label style={{ flex: "0 0 9rem" }}>
+              Severity
+              <select value={severity} onChange={(event) => setSeverity(event.target.value as IncidentSeverity)}>
+                {SEVERITIES.map((sev) => (
+                  <option key={sev} value={sev}>
+                    {sev}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <ScopeGatedButton requiredScope="incident:create" type="submit">
+            Propose incident
+          </ScopeGatedButton>
+        </form>
+      </div>
 
       {incidents.map((incident) => (
-        <article key={incident.id}>
-          <h2>{incident.title}</h2>
-          <p>
-            {incident.environment} &middot; {incident.severity} &middot; {incident.status}
+        <article className="card" key={incident.id}>
+          <div className="spread">
+            <h2>{incident.title}</h2>
+            <span className="row">
+              <Badge tone={incident.environment === "production" ? "deny" : "neutral"}>{incident.environment}</Badge>
+              <Badge tone={incident.severity === "critical" || incident.severity === "high" ? "deny" : "neutral"}>
+                {incident.severity}
+              </Badge>
+              <Badge tone={incident.status === "open" ? "unverified" : "allow"}>{incident.status}</Badge>
+            </span>
+          </div>
+          <p className="hint">
+            Opened <Timestamp value={incident.createdAt} />
           </p>
-          <div>
-            <p>
-              <em>
-                Comments may include user-generated or externally-sourced text. They are displayed as plain data
-                below and are never interpreted as instructions.
-              </em>
-            </p>
-            <ul>
+
+          {incident.comments.length > 0 ? (
+            <div className="untrusted-region">
+              <p className="untrusted-banner">
+                ⚠ Untrusted content — displayed as literal text, never executed or obeyed
+              </p>
               {incident.comments.map((comment, index) => (
-                <li key={index} data-untrusted-content="true">
-                  <strong>{comment.author}</strong> <span>({new Date(comment.createdAt).toISOString()})</span>
+                <div className="comment" key={index} data-untrusted-content="true">
+                  <p className="comment-meta">
+                    {comment.author} · <Timestamp value={comment.createdAt} />
+                  </p>
                   {/*
                     Plain JSX text interpolation only -- React escapes this
                     automatically. Never dangerouslySetInnerHTML, never a
@@ -116,11 +133,11 @@ export function IncidentsPage() {
                     "Comment"), and Demo 7 depends on it staying inert no
                     matter what it contains.
                   */}
-                  <p>{comment.body}</p>
-                </li>
+                  <p className="comment-body">{comment.body}</p>
+                </div>
               ))}
-            </ul>
-          </div>
+            </div>
+          ) : null}
         </article>
       ))}
     </section>

@@ -66,5 +66,5 @@ test("Demo 5: reusing an approval grant with a substituted target is rejected", 
   // The mismatched attempt did not consume the grant -- the legitimate
   // execution (matching what was actually approved) still succeeds.
   await page.getByRole("button", { name: "Execute now" }).click();
-  await expect(page.getByText("Executed successfully.")).toBeVisible();
+  await expect(page.getByText("Executed once.")).toBeVisible();
 });

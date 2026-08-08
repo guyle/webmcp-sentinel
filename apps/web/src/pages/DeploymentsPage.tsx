@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import type { Environment } from "sentinel-core";
 import { fetchFailedDeployments, prepareDeploymentRetry, ApiError } from "../lib/api.js";
 import { ScopeGatedButton } from "../components/ScopeGatedButton.js";
+import { Alert, Badge, Timestamp } from "../components/ui.js";
 
 interface FailedDeploymentRow {
   readonly id: string;
@@ -34,40 +35,58 @@ export function DeploymentsPage() {
     }
   }
 
-  if (loading) return <p>Loading...</p>;
+  if (loading) return <p className="loading">Loading…</p>;
 
   return (
     <section>
       <h1>Failed deployments</h1>
-      {error ? <p role="alert">{error}</p> : null}
-      {deployments.length === 0 ? (
-        <p>No failed deployments.</p>
-      ) : (
-        <table>
-          <thead>
-            <tr>
-              <th>Environment</th>
-              <th>Release</th>
-              <th>Failed at</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {deployments.map((deployment) => (
-              <tr key={deployment.id}>
-                <td>{deployment.environment}</td>
-                <td>{deployment.releaseVersion}</td>
-                <td>{new Date(deployment.failedAt).toISOString()}</td>
-                <td>
-                  <ScopeGatedButton requiredScope="deployment:retry" onClick={() => void handleRetry(deployment.id)}>
-                    Retry
-                  </ScopeGatedButton>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
+      <p className="page-intro">
+        Retrying does not re-run anything immediately. It proposes the retry, and the server computes what would happen
+        for a human to review first.
+      </p>
+
+      {error ? <Alert tone="error">{error}</Alert> : null}
+
+      <div className="card">
+        {deployments.length === 0 ? (
+          <p className="empty">No failed deployments.</p>
+        ) : (
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Environment</th>
+                  <th>Release</th>
+                  <th>Failed</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                {deployments.map((deployment) => (
+                  <tr key={deployment.id}>
+                    <td>
+                      <Badge tone={deployment.environment === "production" ? "deny" : "neutral"}>
+                        {deployment.environment}
+                      </Badge>
+                    </td>
+                    <td>
+                      <strong>{deployment.releaseVersion}</strong>
+                    </td>
+                    <td>
+                      <Timestamp value={deployment.failedAt} />
+                    </td>
+                    <td>
+                      <ScopeGatedButton requiredScope="deployment:retry" onClick={() => void handleRetry(deployment.id)}>
+                        Propose retry
+                      </ScopeGatedButton>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
     </section>
   );
 }

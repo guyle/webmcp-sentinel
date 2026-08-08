@@ -45,14 +45,27 @@ export type ApprovalRequestStatus = z.infer<typeof ApprovalRequestStatusSchema>;
 
 /**
  * The sanitized shape returned by GET /api/approval-requests/:id for the
- * review screen. Excludes `parameterHash` -- pure security plumbing no UI
- * purpose needs. `parameters` IS included (revised from the original Phase 6
- * decision to omit it): the normal UI's execute step must resubmit the exact
- * same canonical parameters it originally prepared with, and there is no
- * other channel to recover them once the user has navigated to the review
- * screen -- they aren't secrets (a deploymentId or releaseId, not a
- * credential), so excluding them bought no real security and broke the
- * ordinary UI flow across a page load. Discovered while building Phase 8.
+ * review screen.
+ *
+ * Two fields were originally excluded here and have since been added back,
+ * each for its own reason:
+ *
+ * - `parameters` (added in Phase 8): the normal UI's execute step must
+ *   resubmit the exact same canonical parameters it originally prepared
+ *   with, and there is no other channel to recover them once the user has
+ *   navigated to the review screen. They aren't secrets (a deploymentId or
+ *   releaseId, not a credential), so excluding them bought no real security
+ *   and broke the ordinary UI flow across a page load.
+ *
+ * - `parameterHash`: originally omitted as pure security plumbing with no UI
+ *   purpose. It has one now -- showing the reviewer what their approval is
+ *   actually bound to is the clearest way to convey that approving is not a
+ *   general permission but a commitment to one exact tuple. Publishing the
+ *   digest discloses nothing: it is SHA-256 over {action, environment,
+ *   targetId, parameters}, and this same response already carries every one
+ *   of those inputs, so any client could compute it itself. It remains
+ *   server-recomputed and compared at execute time regardless of what the
+ *   client believes it to be.
  */
 export const ApprovalRequestViewSchema = z.object({
   id: z.string().min(1),
@@ -63,6 +76,7 @@ export const ApprovalRequestViewSchema = z.object({
   riskCategory: RiskCategorySchema,
   requiredScope: ScopeSchema,
   parameters: z.record(z.string(), z.unknown()),
+  parameterHash: z.string().min(1),
   impactPreview: z.record(z.string(), z.unknown()),
   status: ApprovalRequestStatusSchema,
   expiresAt: z.number().int().nonnegative(),

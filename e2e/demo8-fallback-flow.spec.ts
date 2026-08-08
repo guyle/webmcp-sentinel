@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { loginAsReleaseManager } from "./helpers.js";
+import { loginAsReleaseManager, expectAuditEvent } from "./helpers.js";
 
 /**
  * Demo 8 (docs/demo-script.md): the full fallback path --
@@ -18,25 +18,24 @@ test("Demo 8: retry a failed deployment through prepare -> review -> approve -> 
   await expect(page.getByRole("heading", { name: "Failed deployments" })).toBeVisible();
 
   const productionRow = page.locator("tr", { hasText: "production" }).filter({ hasText: "v1.3.0" });
-  await productionRow.getByRole("button", { name: "Retry" }).click();
+  await productionRow.getByRole("button", { name: "Propose retry" }).click();
 
   await page.waitForURL(/\/approvals\//);
-  await expect(page.getByRole("heading", { name: "Approval request" })).toBeVisible();
-  await expect(page.getByText("deployment_retry")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Retry a failed deployment" })).toBeVisible();
+  await expect(page.getByText("This action has been")).toBeVisible();
   await expect(page.getByText("v1.3.0")).toBeVisible();
 
   await page.getByRole("button", { name: "Approve" }).click();
   await expect(page.getByRole("heading", { name: "Execute" })).toBeVisible();
 
   await page.getByRole("button", { name: "Execute now" }).click();
-  await expect(page.getByText("Executed successfully.")).toBeVisible();
-  await expect(page.getByText('"status": "succeeded"')).toBeVisible();
+  await expect(page.getByText("Executed once.")).toBeVisible();
+  await expect(page.getByRole("definition").filter({ hasText: "succeeded" })).toBeVisible();
 
-  await page.getByRole("link", { name: "View audit trace" }).click();
+  await page.getByRole("link", { name: /View the full audit trace/ }).click();
   await page.waitForURL(/\/audit\?correlationId=/);
 
-  const eventTypeCells = page.locator("table tbody tr td:nth-child(2)");
-  await expect(eventTypeCells.filter({ hasText: "approval_granted" })).toHaveCount(1);
-  await expect(eventTypeCells.filter({ hasText: "approval_consumed" })).toHaveCount(1);
-  await expect(eventTypeCells.filter({ hasText: "write_succeeded" })).toHaveCount(1);
+  await expectAuditEvent(page, "approval_granted");
+  await expectAuditEvent(page, "approval_consumed");
+  await expectAuditEvent(page, "write_succeeded");
 });
