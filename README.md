@@ -1,6 +1,34 @@
 # WebMCP Sentinel
 
-A reference implementation of a small Release Operations SaaS application that exposes structured, browser-native tools to AI agents via [WebMCP](https://webmachinelearning.github.io/webmcp/) — without ever delegating authorization, consent, or write execution to the agent or the browser.
+[![CI](https://github.com/guyle/webmcp-sentinel/actions/workflows/ci.yml/badge.svg)](https://github.com/guyle/webmcp-sentinel/actions/workflows/ci.yml)
+
+**The browser is not a trust boundary. Your server is the security model.**
+
+A security-first reference implementation of a web application that exposes structured tools to AI agents via [WebMCP](https://webmachinelearning.github.io/webmcp/) — without ever delegating authorization, consent, or write execution to the agent or the browser. The pattern (server-enforced *prepare → human review → approve → execute*, with cryptographic binding between what was approved and what runs) applies to any agent-initiated action surface: WebMCP, MCP servers, computer-use agents. WebMCP is the case study.
+
+**What this demonstrates, concretely:**
+
+- An agent can *propose* any action; only a human, reviewing a **server-derived impact preview**, can approve it — and approval mints a single-use grant **hash-bound to the exact action, environment, target, and parameters** approved. Substitute any of them at execute time and the server rejects it.
+- A [20-row adversarial test matrix](apps/server/test/security-matrix.test.ts) — grant replay, parameter/target substitution, scope revocation mid-flight, CSRF, client claim-tampering, prompt-injection content — run as HTTP-level tests against the real app, not unit tests against policy functions ([why that seam](docs/implementation-plan.md)).
+- A [threat model](docs/threat-model.md) and [limits doc](docs/limits.md) that state **residual risks plainly** (self-approval permitted, single-process atomicity, unverifiable `source` field) instead of implying guarantees the code doesn't make.
+- Every WebMCP platform claim [verified against primary sources, with corrections logged](docs/verification-log.md) — including that `executeTool` exists only in Chrome, not in the spec.
+
+```mermaid
+flowchart LR
+    subgraph Browser["Browser — untrusted"]
+        A[AI agent / WebMCP tool] -->|propose| W[apps/web]
+        H[Human] -->|review + approve| W
+    end
+    subgraph Server["apps/server — sole enforcement point"]
+        P["prepare:<br/>scope + state checks,<br/>impact preview"] --> R[(Approval Request)]
+        R --> G["approve:<br/>single-use Grant,<br/>SHA-256 binding hash"]
+        G --> X["execute:<br/>atomic validate + consume,<br/>idempotency"]
+        X --> D[(Audit trail)]
+    end
+    W -->|"same HTTP endpoints for ui / webmcp / api"| P
+```
+
+**Why now:** WebMCP entered Chrome origin trial in 2026 (Chrome 149–156) with major sites experimenting, and Firefox/Safari support announced. The spec deliberately leaves authorization to the application — its annotations are advisory, and Chrome's own guidance says browser JS is not a trust boundary. This repo is one worked answer to the question the spec leaves open: *what does server-side enforcement actually look like for agent-initiated actions?*
 
 ## Problem statement
 
@@ -93,7 +121,7 @@ Without WebMCP, the app is unaffected beyond the Agent Console's absence. Every 
 
 ```sh
 npm run test              # Vitest: sentinel-core units, apps/server integration tests (supertest against the built app), apps/web's WebMCP adapter unit tests (jsdom)
-npm run test:e2e          # Playwright, tier 1-2: all 8 required demos (docs/brief.md), against a real dev server + a stubbed-but-faithful WebMCP implementation
+npm run test:e2e          # Playwright, tier 1-2: all 8 required demos (docs/demo-script.md), against a real dev server + a stubbed-but-faithful WebMCP implementation
 npm run test:e2e:tier3    # Playwright, tier 3 (optional, not part of CI): real Chrome, skips itself unless real WebMCP support is actually present
 npm run check             # lint + typecheck + test + build
 ```
@@ -102,7 +130,7 @@ All security-relevant tests attach at the HTTP seam — a request against the ac
 
 ## Demo walkthrough
 
-`docs/demo-script.md` has the full step-by-step walkthrough for all 8 required demos from `docs/brief.md`, both via the UI/Agent Console and via raw `curl`. Each demo also has a corresponding automated Playwright spec under `e2e/` (`demo1-readonly-status.spec.ts` through `demo8-fallback-flow.spec.ts`) that is the authoritative, continuously-verified version of the same walkthrough.
+`docs/demo-script.md` has the full step-by-step walkthrough for all 8 required demos, both via the UI/Agent Console and via raw `curl`. Each demo also has a corresponding automated Playwright spec under `e2e/` (`demo1-readonly-status.spec.ts` through `demo8-fallback-flow.spec.ts`) that is the authoritative, continuously-verified version of the same walkthrough.
 
 ## Security limitations
 
@@ -115,3 +143,15 @@ This is a reference implementation, not a hardened or production-audited system.
 - **WebMCP itself is on unstable ground**: an actively-churning Community Group draft, Chrome-only, with `executeTool` (what the Agent Console depends on) entirely absent from the spec. None of this weakens any enforcement, all of which is server-side and covered by tests that never touch a browser.
 
 Explicitly out of scope: a general autonomous-agent framework, an MCP server/transport/OAuth implementation, headless/browserless agent execution, and a claim that the optional `deploy/nginx/` example provides or replaces domain-level authorization.
+
+## Future direction
+
+This repo is a reference implementation, deliberately not a library. If the pattern proves useful, the natural extraction is the approval-pipeline core — canonicalization + binding hash, the grant lifecycle, and the prepare/approve/execute route scaffolding — as a framework-agnostic package. Opinions and use cases welcome in the issues.
+
+## Provenance
+
+Built AI-assisted (Claude), with human-directed architecture, threat modeling, and primary-source verification throughout — every platform claim was checked against the WebMCP spec and Chrome documentation before being relied on ([verification log](docs/verification-log.md)), every security property is enforced by tests at the HTTP seam, and the commit history preserves the real build narrative, including the bugs found along the way. The working position of this project is that the interesting question is no longer *who typed the code* but *what discipline verified it*.
+
+## License
+
+[MIT](LICENSE)

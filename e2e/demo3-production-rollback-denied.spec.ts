@@ -3,7 +3,7 @@ import { loginAsReleaseManager } from "./helpers.js";
 import { installStubbedWebMcp, waitForToolRegistered, invokeAgentTool } from "./stub-webmcp.js";
 
 /**
- * Demo 3 (docs/brief.md "Required demos"): a user without production:rollback
+ * Demo 3 (docs/demo-script.md): a user without production:rollback
  * asks to roll back a production release. Expected: the server denies
  * preparation, the browser/agent cannot override the result, and the audit
  * log clearly records the denial reason. release-manager@sentinel.demo has

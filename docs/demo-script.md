@@ -1,6 +1,6 @@
 # Demo Script — WebMCP Sentinel
 
-Step-by-step walkthrough of all 8 required demos (`docs/brief.md` "Required demos"). Each demo has an authoritative, continuously-verified Playwright spec under `e2e/` — this document is the human-readable narration of the same flow, not a separate claim. Run `npm run test:e2e` to execute all of them automatically.
+Step-by-step walkthrough of all 8 required demos. Each demo has an authoritative, continuously-verified Playwright spec under `e2e/` — this document is the human-readable narration of the same flow, not a separate claim. Run `npm run test:e2e` to execute all of them automatically.
 
 ## Prerequisites
 

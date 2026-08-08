@@ -4,7 +4,7 @@ Known limitations and explicit non-goals, for a reader deciding whether this ref
 
 ## Authorization and approval model
 
-**Self-approval is permitted, by design — human-in-the-loop, not four-eyes.** The same authenticated user may `prepare` an action and then `approve` it; demos 2 and 4 in `docs/brief.md` depend on this. The property this system demonstrates is that an agent cannot act without *some* human consent, not that two independent humans must agree (separation of duties). If your use case requires the latter — e.g. regulatory requirements for dual control on high-risk changes — this system does not provide it and would need a distinct second-approver requirement added.
+**Self-approval is permitted, by design — human-in-the-loop, not four-eyes.** The same authenticated user may `prepare` an action and then `approve` it; demos 2 and 4 (`docs/demo-script.md`) depend on this. The property this system demonstrates is that an agent cannot act without *some* human consent, not that two independent humans must agree (separation of duties). If your use case requires the latter — e.g. regulatory requirements for dual control on high-risk changes — this system does not provide it and would need a distinct second-approver requirement added.
 
 **Grant-consumption atomicity is proven for single-process, synchronous execution only.** `better-sqlite3` is synchronous and the consuming transaction contains no `await`, which is what the test suite's sequential-replay assertions actually exercise. The real single-use guarantee — the conditional `UPDATE approval_grants SET consumed_at = ? WHERE id = ? AND consumed_at IS NULL` plus a `changes === 1` check — is correct SQL and would hold under genuine cross-process contention too, but this has not been exercised under concurrent execution across multiple processes or a multi-writer deployment. A production deployment scaling `apps/server` horizontally against a shared database should treat this as unverified, not merely "probably fine because the SQL looks right."
 
@@ -45,7 +45,7 @@ Known limitations and explicit non-goals, for a reader deciding whether this ref
 
 **CI never depends on real WebMCP support.** Playwright's bundled Chromium cannot be assumed to support the origin-trial-gated API, so the three-tier testing strategy (`docs/implementation-plan.md` §1.5) keeps real-Chrome WebMCP runs manual/optional and skip-guarded. Every security property is proven at the HTTP seam and is therefore unaffected by this, but the actual browser-integration wiring (real `document.modelContext`, real tool registration in a real Chrome instance) is verified only by tier 3, which does not run automatically.
 
-## Explicit non-goals (from `docs/brief.md`)
+## Explicit non-goals
 
 This project does not claim to be, or provide:
 - A general autonomous-agent framework.

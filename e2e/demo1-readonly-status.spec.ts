@@ -8,7 +8,7 @@ interface FailedDeployment {
 }
 
 /**
- * Demo 1 (docs/brief.md "Required demos"): a browser agent requests failed
+ * Demo 1 (docs/demo-script.md): a browser agent requests failed
  * production releases via WebMCP. Expected: bounded structured data, no
  * approval created, audit records the read.
  */

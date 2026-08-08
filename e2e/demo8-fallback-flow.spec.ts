@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { loginAsReleaseManager } from "./helpers.js";
 
 /**
- * Demo 8 (docs/implementation-plan.md phase 8 row): the full fallback path --
+ * Demo 8 (docs/demo-script.md): the full fallback path --
  * a human operator driving the plain web UI with no WebMCP involved at all --
  * from a failed deployment through prepare, review, approve, execute, and
  * out to the audit trail. This is the same pipeline a WebMCP tool call would

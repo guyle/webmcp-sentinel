@@ -3,7 +3,7 @@ import { loginAsProductionApprover } from "./helpers.js";
 import { installStubbedWebMcp, waitForToolRegistered, invokeAgentTool } from "./stub-webmcp.js";
 
 /**
- * Demo 4 (docs/brief.md "Required demos"): an authorized user requests a
+ * Demo 4 (docs/demo-script.md): an authorized user requests a
  * production rollback. Expected: a detailed server-derived impact preview,
  * a typed reason (write_high, per packages/sentinel-core/src/domain/risk.ts),
  * explicit approval, exactly-once execution with a valid grant, and every

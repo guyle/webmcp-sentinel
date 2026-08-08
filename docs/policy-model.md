@@ -18,7 +18,7 @@ Full Scope vocabulary (`packages/sentinel-core/src/domain/scope.ts`): `release:r
 
 ## 2. Approval requirement per risk category
 
-Fixed per `docs/brief.md`, enforced in `apps/server/src/routes/write-tools.ts` (prepare) and `apps/server/src/routes/approvals.ts` (approve):
+Fixed by design, enforced in `apps/server/src/routes/write-tools.ts` (prepare) and `apps/server/src/routes/approvals.ts` (approve):
 
 | Risk category | Requirement |
 |---|---|
@@ -114,13 +114,13 @@ Distinct mechanism from Grant single-use, with a distinct purpose: an Idempotenc
 14. Record the Idempotency Key
 15. Audit `write_succeeded`
 
-This ordering matches the brief's own listed rejection order — missing/expired/replayed/wrong-user grants, then changed parameters/target, then invalid state, then insufficient privileges — except idempotency runs first, for the reason given in §5.
+This ordering matches the documented rejection order (§7) — missing/expired/replayed/wrong-user grants, then changed parameters/target, then invalid state, then insufficient privileges — except idempotency runs first, for the reason given in §5.
 
 ## 7. Rejection → SafeErrorCode mapping
 
 Full code list: `packages/sentinel-core/src/policy/safe-error-code.ts`. Never constructed from a raw exception message — every rejection is mapped to one of these first.
 
-| The brief requires the server reject: | SafeErrorCode | Enforced at |
+| The server must reject: | SafeErrorCode | Enforced at |
 |---|---|---|
 | Missing Approval Grant | `GRANT_INVALID` | execute |
 | Malformed / unknown Approval Grant | `GRANT_INVALID` | execute |
@@ -132,7 +132,7 @@ Full code list: `packages/sentinel-core/src/policy/safe-error-code.ts`. Never co
 | Invalid or stale state transition | `INVALID_STATE_TRANSITION` | prepare and execute |
 | Insufficient privileges | `INSUFFICIENT_SCOPE` | prepare, approve, and execute |
 
-Additional codes not individually named by the brief's reject list, used elsewhere in the same pipeline:
+Additional codes beyond the core reject list above, used elsewhere in the same pipeline:
 
 | Situation | SafeErrorCode | Enforced at |
 |---|---|---|

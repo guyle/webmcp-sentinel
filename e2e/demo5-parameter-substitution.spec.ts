@@ -8,7 +8,7 @@ interface FailedDeployment {
 }
 
 /**
- * Demo 5 (docs/brief.md "Required demos"): approve a staging retry, then
+ * Demo 5 (docs/demo-script.md): approve a staging retry, then
  * modify client-side target/parameters to attempt another deployment retry.
  * Expected: the server rejects because the approval grant does not match
  * the canonical action/target/parameter hash (GRANT_BINDING_MISMATCH). This

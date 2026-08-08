@@ -3,7 +3,7 @@ import { loginAsReleaseManager } from "./helpers.js";
 import { installStubbedWebMcp, waitForToolRegistered, invokeAgentTool } from "./stub-webmcp.js";
 
 /**
- * Demo 6 (docs/brief.md "Required demos"): use a consumed approval grant to
+ * Demo 6 (docs/demo-script.md): use a consumed approval grant to
  * repeat a write. Expected: the server rejects the duplicate execution
  * (GRANT_ALREADY_CONSUMED). Uses incident_creation rather than
  * deployment_retry -- unlike the two seeded failed deployments (a scarce

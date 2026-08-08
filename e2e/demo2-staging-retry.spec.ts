@@ -3,7 +3,7 @@ import { loginAsReleaseManager } from "./helpers.js";
 import { installStubbedWebMcp, waitForToolRegistered, invokeAgentTool } from "./stub-webmcp.js";
 
 /**
- * Demo 2 (docs/brief.md "Required demos"): a browser agent asks to retry a
+ * Demo 2 (docs/demo-script.md): a browser agent asks to retry a
  * failed staging deployment. Agent calls prepare_deployment_retry, the
  * server returns a deterministic impact preview and pending approval
  * request, a human approves in the ordinary UI, the server validates and

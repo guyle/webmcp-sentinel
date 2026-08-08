@@ -31,5 +31,19 @@
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.66.0",
     "vitest": "^4.1.10"
-  }
+  },
+  "description": "Security-first reference implementation: server-enforced authorization, human approval, and audit for AI-agent actions via WebMCP",
+  "author": "Guy Levi",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/guyle/webmcp-sentinel.git"
+  },
+  "keywords": [
+    "webmcp",
+    "ai-agents",
+    "security",
+    "mcp",
+    "human-in-the-loop",
+    "authorization"
+  ]
 }
