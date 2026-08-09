@@ -34,7 +34,7 @@ flowchart LR
     W -->|"same HTTP endpoints for ui / webmcp / api"| P
 ```
 
-**Why now:** WebMCP entered Chrome origin trial in 2026 (Chrome 149–156) with major sites experimenting, and Firefox/Safari support announced. The spec deliberately leaves authorization to the application — its annotations are advisory, and Chrome's own guidance says browser JS is not a trust boundary. This repo is one worked answer to the question the spec leaves open: *what does server-side enforcement actually look like for agent-initiated actions?*
+**Why now:** WebMCP entered a public origin trial in [Chrome 149](https://developer.chrome.com/blog/ai-webmcp-origin-trial) (announced 9 June 2026), and the spec deliberately leaves authorization to the application. Its annotations are advisory by their own wording — `readOnlyHint` "can help agents make decisions about when it is safe to call the tool" — and Chrome notes that a browser extension with `host_permission` "can manipulate the page by running custom JavaScript, even without WebMCP." The stronger claim in this repo's tagline, that browser JavaScript is therefore not a trust boundary, is this project's conclusion rather than Chrome's wording (see [`docs/verification-log.md`](docs/verification-log.md)). This repo is one worked answer to the question the spec leaves open: *what does server-side enforcement actually look like for agent-initiated actions?*
 
 ## Problem statement
 
