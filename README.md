@@ -17,7 +17,7 @@ A security-first reference implementation of a web application that exposes stru
 - An agent can *propose* any action; only a human, reviewing a **server-derived impact preview**, can approve it — and approval mints a single-use grant **hash-bound to the exact action, environment, target, and parameters** approved. Substitute any of them at execute time and the server rejects it.
 - A [20-row adversarial test matrix](apps/server/test/security-matrix.test.ts) — grant replay, parameter/target substitution, scope revocation mid-flight, CSRF, client claim-tampering, prompt-injection content — run as HTTP-level tests against the real app, not unit tests against policy functions ([why that seam](docs/implementation-plan.md)).
 - A [threat model](docs/threat-model.md) and [limits doc](docs/limits.md) that state **residual risks plainly** (self-approval permitted, single-process atomicity, unverifiable `source` field) instead of implying guarantees the code doesn't make.
-- Every WebMCP platform claim [verified against primary sources, with corrections logged](docs/verification-log.md) — including that `executeTool` exists only in Chrome, not in the spec.
+- Every WebMCP platform claim [checked against primary sources and dated](docs/verification-log.md), with the corrections left in place rather than edited away: `executeTool` is Chrome-only and has no spec counterpart, and `execute` returns `Promise<any>` — not the `Promise<string>` every vendor example implies. Both were found before the first line of implementation was written. One row records this project's own error: an inference about trust boundaries that had been labelled as a quotation.
 
 ```mermaid
 flowchart LR
